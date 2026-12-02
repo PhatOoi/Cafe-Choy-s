@@ -11,8 +11,7 @@
     }
 
     function applyPalette(palette) {
-        const selected = root.dataset.fixedCustomerPalette ?? palette;
-        root.dataset.customerPalette = palettes.includes(selected) ? selected : 'coffee';
+        root.dataset.customerPalette = palettes.includes(palette) ? palette : 'coffee';
         const picker = document.getElementById('profile-palette');
         if (picker) picker.value = root.dataset.customerPalette;
     }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" data-fixed-customer-palette="coffee">
+<html lang="vi">
 
 <head>
     <title>Choy's Cafe</title>
@@ -29,7 +29,6 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    @include('components.customer-theme')
 </head>
 
 <body class="customer-page-home">
