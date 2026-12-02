@@ -1,7 +1,7 @@
 (() => {
     const key = 'choys.customer-theme';
     const paletteKey = 'choys.customer-palette';
-    const palettes = ['coffee', 'pink', 'blue', 'gold', 'green'];
+    const palettes = ['coffee', 'pink', 'blue', 'gold', 'green', 'hello-kitty', 'doraemon'];
     const root = document.documentElement;
 
     function apply(theme) {

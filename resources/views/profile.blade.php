@@ -192,6 +192,8 @@
                             <option value="blue">Xanh dương</option>
                             <option value="gold">Vàng</option>
                             <option value="green">Xanh lá</option>
+                            <option value="hello-kitty">Hello Kitty</option>
+                            <option value="doraemon">Doraemon</option>
                         </select>
                         <a href="{{ url('/menu') }}" class="profile-action-btn primary-btn">
                             <i class="fas fa-mug-hot"></i>
