@@ -134,6 +134,12 @@ html[data-customer-theme] :is(.sheet-scroll, .sheet-section, .confirm-row, .size
     border-color: var(--customer-line);
 }
 
+html[data-customer-theme] .order-history-section .order-item-row {
+    padding: 12px 16px;
+    border: 1px solid var(--customer-line);
+    border-radius: 14px;
+}
+
 html[data-customer-theme] :is(.menu-title, .menu-category-title, .menu-offers-title, .menu-directory-label, .card-name, .card-price, .order-code, .order-item-title, .order-item-side, .tp-name, .price-total),
 html[data-customer-theme] :is(.history-hero, .history-empty, .support-hero, .support-contact-card, .faq-section) :is(h1, h2, h3),
 html[data-customer-theme] :is(.history-summary-card, .order-meta-item) strong,
