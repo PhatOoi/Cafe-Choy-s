@@ -16,7 +16,6 @@ flowchart LR
         StaffC[StaffController]
         AdminC[AdminController]
         ChatC[ChatController]
-        AiC[AiChatController]
     end
 
     subgraph Domain[Model và nghiệp vụ]
@@ -30,21 +29,17 @@ flowchart LR
     end
 
     subgraph Services[Dịch vụ hỗ trợ]
-        Gemini[GeminiService]
-        AiSnapshot[AiMenuSnapshotService]
         Revenue[DailyRevenueSnapshotService]
     end
 
     Views[Blade views]
     DB[(MySQL)]
-    External[Gemini API / QR payment]
+    External[QR payment]
 
     Browser --> Routes --> MW --> Controllers
     Controllers --> Domain --> DB
     Controllers --> Services
     Controllers --> Views --> Browser
-    Gemini --> External
-    AiSnapshot --> DB
     Revenue --> DB
     MW --> External
 ```
@@ -66,12 +61,11 @@ flowchart TB
 
     Guest --> G1[Trang chủ / menu / tìm kiếm]
     Guest --> G2[Đăng nhập / đăng ký / quên mật khẩu]
-    Guest --> G3[AI widget công khai]
 
     Customer --> C1[Giỏ hàng / thanh toán]
     Customer --> C2[Lịch sử và hủy đơn]
     Customer --> C3[Hồ sơ / điểm thành viên]
-    Customer --> C4[Chat hỗ trợ / AI chat]
+    Customer --> C4[Chat hỗ trợ với nhân viên]
 
     Staff --> S1[Xử lý và tạo đơn tại quán]
     Staff --> S2[Xác nhận thanh toán / hóa đơn]
@@ -86,14 +80,13 @@ flowchart TB
     Admin --> A5[Lịch làm / bảng lương]
     Admin --> A6[Chi phí / lợi nhuận]
 
-    Background --> B1[Snapshot menu cho AI]
     Background --> B2[Snapshot doanh thu]
     Background --> B3[Xóa chat và đơn cũ]
 ```
 
 ## 3. Bản đồ route đến code
 
-Dự án hiện đăng ký **122 route**. Nơi tra cứu chính xác nhất là `routes/web.php`; chạy `php artisan route:list` để xem danh sách thực tế.
+Chạy `php artisan route:list` để xem danh sách route đang đăng ký.
 
 | Khu vực | Middleware | Controller chính | View chính |
 | --- | --- | --- | --- |
@@ -101,7 +94,6 @@ Dự án hiện đăng ký **122 route**. Nơi tra cứu chính xác nhất là 
 | Khách hàng | `auth` | `CartController`, `OrderHistoryController`, `ProfileController` | `cart`, `payment`, `order-history`, `profile` |
 | Staff | `auth`, `staff` | `StaffController`, `ChatController` | `resources/views/staff/*` |
 | Admin | `auth`, `admin` | `AdminController` | `resources/views/admin/*` |
-| AI | công khai hoặc `auth` tùy route | `AiChatController` | widget hoặc `ai-chat` |
 
 Middleware được gắn alias và gắn toàn cục cho nhóm web tại `bootstrap/app.php`.
 
@@ -204,28 +196,19 @@ flowchart LR
 
 `AdminController.php` và `StaffController.php` là hai file lớn nhất, chứa nhiều module trong cùng một lớp. Khi tìm một chức năng, nên tìm tên route trước rồi nhảy đến method controller tương ứng.
 
-## 7. AI và chat hỗ trợ là hai hệ thống khác nhau
+## 7. Chat hỗ trợ khách hàng
 
 ```mermaid
 flowchart TB
     User[Người dùng]
-
-    User --> Widget[AI widget / AI chat]
-    Widget --> AiController[AiChatController]
-    AiController --> Gemini[GeminiService]
-    Gemini --> Snapshot[JSON snapshot menu và dữ liệu quán]
-    Gemini --> Api[Gemini API]
 
     User --> HumanChat[Chat hỗ trợ]
     HumanChat --> ChatController
     ChatController --> Messages[(chat_messages)]
     Staff[Nhân viên] --> ChatController
 
-    Observer[AiMenuSnapshotObserver] --> SnapshotService[AiMenuSnapshotService]
-    SnapshotService --> Snapshot
 ```
 
-- AI chat trả lời tự động bằng Gemini và dữ liệu snapshot.
 - Chat hỗ trợ lưu tin nhắn giữa khách và nhân viên trong `chat_messages`.
 
 ## 8. Tác vụ tự động
@@ -236,8 +219,6 @@ flowchart LR
     Scheduler --> PruneChat[Xóa chat cũ]
     Scheduler --> Commands[Artisan commands]
     Commands --> PruneOrders[PruneOldOrders]
-    Commands --> RefreshAI[RefreshAiDbJson]
-    RefreshAI --> AiSnapshot[AiMenuSnapshotService]
 ```
 
 Điểm vào nằm ở `routes/console.php`, `app/Console/Commands/` và `app/Console/Kernel.php`.
@@ -260,7 +241,6 @@ Ví dụ muốn hiểu “khách đặt món”:
 
 ```text
 app/
-├── AI/                    # Tích hợp Gemini
 ├── Console/Commands/      # Lệnh và tác vụ định kỳ
 ├── Http/
 │   ├── Controllers/       # Nhận request, điều phối nghiệp vụ

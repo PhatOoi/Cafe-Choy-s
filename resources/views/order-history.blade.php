@@ -21,9 +21,10 @@
     <link rel="stylesheet" href="{{ asset('css/icomoon.css') }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @include('components.customer-theme')
 </head>
 
-<body>
+<body class="customer-page-order-history">
     <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
         <div class="container">
             <a class="navbar-brand mr-3" href="{{ url('/') }}">
@@ -208,6 +209,12 @@
                                     </div>
                                 @endforeach
                             </div>
+
+                            @if($order->payment?->status === 'paid' && !$order->review && !in_array($order->status, ['cancelled', 'failed'], true))
+                                <div class="order-action-row">
+                                    <a class="btn btn-outline-secondary" href="{{ route('orders.review', $order->id) }}">Đánh giá dịch vụ</a>
+                                </div>
+                            @endif
 
                             @if($order->canCustomerCancel())
                                 <div class="order-action-row">
@@ -994,7 +1001,6 @@
             }
         });
     </script>
-@include('components.ai-bot-widget')
 </body>
 
 </html>

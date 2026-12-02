@@ -23,9 +23,10 @@
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    @include('components.customer-theme')
 </head>
 
-<body>
+<body class="customer-page-cart">
     @php
         $hasPendingQrOrder = session()->has('pending_qr_order_id');
         $initialCartTotal = collect($cart)->sum(fn ($item) => ((float) ($item['price'] ?? 0)) * ((int) ($item['qty'] ?? 0)));
@@ -289,7 +290,7 @@
                                                             <span style="font-weight:700;color:#c8773a;font-size:15px;">{{ number_format($userPoints, 0, ',', '.') }} điểm</span>
                                                         </div>
                                                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                                                            <span style="font-size:13px;color:#7a6652;">Có thể giảm tối đa</span>
+                                                            <span style="font-size:13px;color:#7a6652;">Mức giảm 10% khi đủ điểm</span>
                                                             <span style="font-weight:700;color:#27ae60;font-size:14px;" id="modal-max-discount">—</span>
                                                         </div>
                                                         <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:0;padding:10px 12px;background:#fff;border:1.5px solid #e8ddd2;border-radius:9px;">
@@ -448,18 +449,10 @@
                                     <script>                                    var userLoyaltyPoints = {{ $userPoints ?? 0 }};
                                     var usePoints = false;
 
-                                    /**
-                                     * Tính số điểm tối đa được phép dùng theo giá trị đơn:
-                                     * < 300.000đ : làm tròn xuống bội 10.000 (phần dư modulo 10.000)
-                                     * >= 300.000đ: tối đa 10% giá trị đơn
-                                     */
+                                    // Đủ điểm mới áp dụng mức giảm 10%.
                                     function calcMaxDiscount(base) {
-                                        if (base >= 300000) return Math.floor(base * 0.1);
-                                        var remainder = base % 10000;
-                                        // Đã tròn bội 10k → áp 10%
-                                        if (remainder === 0) return Math.floor(base * 0.1);
-                                        // Có lẻ → chỉ giảm phần lẻ để làm tròn
-                                        return remainder;
+                                        const required = Math.floor(Math.max(0, base) / 10);
+                                        return userLoyaltyPoints >= required ? required : 0;
                                     }
 
                                     function openPaymentModal() {
@@ -477,9 +470,10 @@
                                         if (discountRow) discountRow.style.display = 'none';
                                         // Cập nhật số tiền giảm tối đa hiển thị trong modal
                                         var base = window.currentCartTotal || 0;
-                                        var maxDiscount = Math.min(userLoyaltyPoints, calcMaxDiscount(base));
+                                        var maxDiscount = calcMaxDiscount(base);
+                                        if (toggle) toggle.disabled = maxDiscount === 0;
                                         var maxEl = document.getElementById('modal-max-discount');
-                                        if (maxEl) maxEl.textContent = maxDiscount.toLocaleString('vi-VN') + 'đ';
+                                        if (maxEl) maxEl.textContent = maxDiscount ? maxDiscount.toLocaleString('vi-VN') + 'đ' : 'Chưa đủ điểm';
                                         // Reset cart-total về giá gốc
                                         syncPaymentSummary(window.currentCartState, base);
                                         if (window.jQuery) $('#paymentMethodModal').modal('show');
@@ -488,7 +482,7 @@
                                     function toggleUsePoints(checked) {
                                         usePoints = checked;
                                         var base = window.currentCartTotal || 0;
-                                        var discount = checked ? Math.min(userLoyaltyPoints, calcMaxDiscount(base)) : 0;
+                                        var discount = checked ? calcMaxDiscount(base) : 0;
                                         var finalTotal = Math.max(0, base - discount);
                                         // Hiển thị dòng xác nhận trong modal
                                         var applied = document.getElementById('modal-points-applied');
@@ -509,7 +503,7 @@
 
                                     function getEffectiveTotal() {
                                         var base = window.currentCartTotal || 0;
-                                        return usePoints ? Math.max(0, base - Math.min(userLoyaltyPoints, calcMaxDiscount(base))) : base;
+                                        return usePoints ? Math.max(0, base - calcMaxDiscount(base)) : base;
                                     }
 
                                     function syncCartCount(cartCount) {
@@ -785,7 +779,7 @@
                                     // Khi total cart thay đổi (update/remove) cần re-apply điểm nếu đang được bật.
                                     function syncPaymentSummary(cart, total) {
                                         var resolvedBase = typeof total === 'number' ? total : calculateCartTotalFromState(cart);
-                                        var discount = usePoints ? Math.min(userLoyaltyPoints, calcMaxDiscount(resolvedBase)) : 0;
+                                        var discount = usePoints ? calcMaxDiscount(resolvedBase) : 0;
                                         var resolvedTotal = Math.max(0, resolvedBase - discount);
                                         var serviceTotal = document.getElementById('bill-service-total');
                                         var grandTotal = document.getElementById('bill-grand-total');
@@ -1117,6 +1111,15 @@
                                     document.addEventListener('DOMContentLoaded', function() {
                                         if (window.hasPendingQrOrder) {
                                             startQrStatusPolling();
+                                        }
+
+                                        const cartUrl = new URL(window.location.href);
+                                        if (cartUrl.searchParams.get('checkout') === '1') {
+                                            cartUrl.searchParams.delete('checkout');
+                                            window.history.replaceState(window.history.state, '', cartUrl);
+                                            if (!window.hasPendingQrOrder) {
+                                                openPaymentModal();
+                                            }
                                         }
 
                                         $('#billModal').on('show.bs.modal', function () {
@@ -1782,11 +1785,13 @@
         flex-wrap: nowrap;
         align-items: center;
         margin: 0 auto;
+        overflow: visible;
     }
 
     .cart-qty-group .input-group-prepend,
     .cart-qty-group .input-group-append {
         display: flex;
+        overflow: visible;
     }
 
     .cart-qty-group .btn-qty {
@@ -1801,19 +1806,31 @@
         line-height: 1;
         font-size: 16px;
         font-weight: 700;
-        color: #111;
-        background: #c49b63;
-        border-color: #c49b63;
+        color: var(--customer-ink, #f8eee4);
+        background: transparent;
+        border-color: transparent;
         box-shadow: none;
     }
 
     .cart-qty-group .btn-qty:hover,
-    .cart-qty-group .btn-qty:focus,
-    .cart-qty-group .btn-qty:active {
-        color: #111;
-        background: #b6894f;
-        border-color: #b6894f;
+    .cart-qty-group .btn-qty:focus {
+        color: var(--customer-accent, #c49b63);
+        background: transparent;
+        border-color: transparent;
         box-shadow: none;
+    }
+
+    .cart-qty-group .btn.btn-qty:active {
+        background: var(--customer-accent, #c49b63);
+        border-color: transparent;
+        border-radius: 0;
+        color: var(--customer-bg, #1a110d);
+        box-shadow: none;
+    }
+
+    .cart-qty-group .btn-qty:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -3px;
     }
 
     .cart-qty-group .cart-qty-input {
@@ -1829,6 +1846,21 @@
     }
     .cart-qty-group .cart-qty-input::-webkit-inner-spin-button,
     .cart-qty-group .cart-qty-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+    [data-customer-theme="light"] .cart-qty-group {
+        background: transparent;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    [data-customer-theme="light"] .cart-qty-group .cart-qty-input,
+    [data-customer-theme="light"] .cart-qty-group .btn-qty,
+    [data-customer-theme="light"] .cart-qty-group .btn-qty:active {
+        background: transparent !important;
+        border-color: transparent !important;
+        color: var(--customer-ink) !important;
+        box-shadow: none;
+    }
 
     .btn-remove-item {
         color: #111 !important;
@@ -2089,7 +2121,6 @@
 			}
 		});
 	</script>
-@include('components.ai-bot-widget')
 </body>
 
 </html>

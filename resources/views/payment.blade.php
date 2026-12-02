@@ -108,8 +108,9 @@
         .success-card h3 { font-size:20px; font-weight:700; color:#1a110d; margin-bottom:8px; }
         .success-card p { color:#8b7355; font-size:14px; }
     </style>
+    @include('components.customer-theme')
 </head>
-<body>
+<body class="customer-page-payment">
 
 <div class="page-header">
     <h1><i class="fas fa-lock" style="color:#c8773a;margin-right:10px;"></i>Thanh toán đơn hàng</h1>
@@ -291,6 +292,5 @@ function placeOrder() {
     document.getElementById('successOverlay').style.display = 'flex';
 }
 </script>
-@include('components.ai-bot-widget')
 </body>
 </html>

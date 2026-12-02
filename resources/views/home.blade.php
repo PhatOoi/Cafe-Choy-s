@@ -29,9 +29,10 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    @include('components.customer-theme')
 </head>
 
-<body>
+<body class="customer-page-home">
     <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
         <div class="container">
 
@@ -232,7 +233,7 @@
             <div class="row">
                 <div class="col-md-4 ftco-animate">
                     <div class="media d-block text-center block-6 services">
-                        <div class="icon d-flex justify-content-center align-items-center mb-5">
+                        <div class="icon d-flex justify-content-center align-items-center" aria-hidden="true">
                             <span class="flaticon-choices"></span>
                         </div>
                         <div class="media-body">
@@ -244,7 +245,7 @@
                 </div>
                 <div class="col-md-4 ftco-animate">
                     <div class="media d-block text-center block-6 services">
-                        <div class="icon d-flex justify-content-center align-items-center mb-5">
+                        <div class="icon d-flex justify-content-center align-items-center" aria-hidden="true">
                             <span class="flaticon-coffee-cup"></span>
                         </div>
                         <div class="media-body">
@@ -255,7 +256,7 @@
                 </div>
                 <div class="col-md-4 ftco-animate">
                     <div class="media d-block text-center block-6 services">
-                        <div class="icon d-flex justify-content-center align-items-center mb-5">
+                        <div class="icon d-flex justify-content-center align-items-center" aria-hidden="true">
                             <span class="flaticon-coffee-bean"></span>
                         </div>
                         <div class="media-body">
@@ -1099,7 +1100,6 @@
     <script src="js/scrollax.min.js"></script>
     <script src="js/main.js"></script>
 
-@include('components.ai-bot-widget')
 </body>
 
 </html>

@@ -20,8 +20,9 @@
     <link rel="stylesheet" href="css/icomoon.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @include('components.customer-theme')
 </head>
-<body>
+<body class="customer-page-search-result">
 <script>
     const isLoggedIn = {{ auth()->check() ? 'true' : 'false' }};
 </script>
@@ -407,6 +408,7 @@
                         </svg>
                         Thêm vào giỏ hàng
                     </button>
+                        <button type="button" class="btn-confirm btn-buy-now" onclick="confirmAddToCart(true)">Mua ngay</button>
                 </div>
 
             </div>
@@ -1144,7 +1146,7 @@
             font-size: 1.1rem;
             font-weight: 900;
             margin-left: 1px;
-            color: #111110;
+            color: inherit;
         }
 
         .btn-add-cart {
@@ -1695,6 +1697,15 @@
             transform: scale(.97);
         }
 
+        .btn-confirm.btn-buy-now {
+            background: #b97939;
+            color: #1a110d;
+        }
+
+        .btn-confirm.btn-buy-now:hover {
+            background: #e0ad72;
+        }
+
         /* TOAST */
         .toast-wrap {
             position: fixed;
@@ -1972,7 +1983,11 @@
             document.getElementById('priceTotal').textContent = fmtPrice(unit * modalState.qty);
         }
 
-        function confirmAddToCart() {
+        let cartRequestPending = false;
+
+        function confirmAddToCart(buyNow = false) {
+            if (cartRequestPending) return;
+            cartRequestPending = true;
             var size = (document.querySelector('.size-btn.active .size-letter') || {}).textContent || 'S';
             var sugar = (document.querySelector('.option-chip[data-group="sugar"].active') || {}).dataset.val || '100%';
             var ice = (document.querySelector('.option-chip[data-group="ice"].active') || {}).dataset.val || 'Bình thường';
@@ -1998,7 +2013,8 @@
                     ice: ice,
                     toppings: toppings,
                     note: note,
-                    qty: modalState.qty
+                    qty: modalState.qty,
+                    buy_now: buyNow
                 })
             })
                 .then(res => res.json())
@@ -2009,6 +2025,11 @@
                         return;
                     }
 
+                    if (buyNow) {
+                        window.location.assign(@json(route('cart.index', ['checkout' => 1])));
+                        return;
+                    }
+
                     closeModal();
 
                     // 🔥 sửa selector cho đúng
@@ -2016,6 +2037,8 @@
 
                     showToast('Đã thêm vào giỏ hàng!');
                 })
+                .catch(() => showToast('Không thể thêm món. Vui lòng thử lại.'))
+                .finally(() => { cartRequestPending = false; });
         }
 
         function showToast(msg) {
@@ -2144,6 +2167,5 @@
     </script>
 
 <script src="js/footer.js"></script>
-@include('components.ai-bot-widget')
 </body>
 </html>

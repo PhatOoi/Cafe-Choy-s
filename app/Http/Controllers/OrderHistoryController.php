@@ -28,7 +28,7 @@ class OrderHistoryController extends Controller
         }
 
         // Lấy toàn bộ đơn của khách, ưu tiên các đơn đã thanh toán hoặc đơn không có payment record.
-        $orders = Order::with(['items.product', 'items.extras'])
+        $orders = Order::with(['items.product', 'items.extras', 'payment', 'review'])
             ->where('user_id', $user->id)
             ->where(function ($query) {
                 $query->doesntHave('payment')
@@ -88,7 +88,7 @@ class OrderHistoryController extends Controller
         if ($orderUser) {
             $pointsUsed    = (int) ($order->points_used ?? 0);
             $wasPaid       = optional($order->payment)->status === 'paid';
-            $pointsEarned  = $wasPaid ? (int) floor($order->final_price / 10) : 0;
+            $pointsEarned  = $wasPaid ? ($order->points_earned ?? (int) floor($order->final_price / 10)) : 0;
             // Hoàn điểm đã dùng, trừ điểm đã nhận (nếu đơn đã thanh toán).
             $orderUser->loyalty_points = max(0, $orderUser->loyalty_points + $pointsUsed - $pointsEarned);
             $orderUser->save();

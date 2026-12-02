@@ -11,8 +11,8 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\OrderHistoryController;
+use App\Http\Controllers\OrderReviewController;
 use App\Http\Controllers\ChatController;
-use App\Http\Controllers\AiChatController;
 use Illuminate\Http\Request;
 
 // ── PUBLIC ────────────────────────────────────────────────────
@@ -44,13 +44,11 @@ Route::post('/cart/checkout/cash', [CartController::class, 'confirmCashPayment']
 Route::post('/cart/checkout/qr', [CartController::class, 'confirmQrPayment'])->middleware('auth');
 Route::get('/cart/qr-status', [CartController::class, 'qrPaymentStatus'])->middleware('auth')->name('cart.qr-status');
 Route::get('/orders/history', [OrderHistoryController::class, 'index'])->middleware('auth')->name('orders.history');
+Route::get('/orders/{id}/review', [OrderReviewController::class, 'show'])->middleware('auth')->name('orders.review');
+Route::post('/orders/{id}/review', [OrderReviewController::class, 'store'])->middleware('auth')->name('orders.review.store');
 Route::post('/orders/{id}/cancel', [OrderHistoryController::class, 'cancel'])->middleware('auth')->name('orders.cancel');
 Route::get('/support', fn() => view('support'))->name('support');
 
-// Widget AI — public, không cần đăng nhập (dùng cho floating chatbot trên mọi trang).
-Route::post('/widget/ai-send',  [AiChatController::class, 'widgetSend'])->name('widget.ai-send');
-Route::post('/widget/ai-clear', [AiChatController::class, 'widgetClear'])->name('widget.ai-clear');
-Route::get('/widget/ai-db-json', [AiChatController::class, 'dbJson'])->name('widget.ai-db-json');
 
 // Route debug test DB — chỉ bật ở local, không dùng trên production.
 Route::get('/test-db', function () {
@@ -102,11 +100,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/chat/send',     [ChatController::class, 'send'])->name('chat.send');
     Route::post('/chat/clear',    [ChatController::class, 'clearMyConversation'])->name('chat.clear');
 
-    // AI Chat — Gemini-powered chatbot giới hạn phạm vi quán.
-    Route::get('/ai-chat',        [AiChatController::class, 'index'])->name('ai-chat.index');
-    Route::get('/ai-chat/db-json',[AiChatController::class, 'dbJson'])->name('ai-chat.db-json');
-    Route::post('/ai-chat/send',  [AiChatController::class, 'send'])->name('ai-chat.send');
-    Route::post('/ai-chat/clear', [AiChatController::class, 'clear'])->name('ai-chat.clear');
 });
 
 // ── STAFF ─────────────────────────────────────────────────────

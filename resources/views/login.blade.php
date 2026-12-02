@@ -18,9 +18,10 @@
             background: url('images/backgrlogin.jpg') no-repeat center center/cover;
         }
     </style>
+    @include('components.customer-theme')
 </head>
 
-<body>
+<body class="customer-page-login">
 
     <!-- BẮT BUỘC PHẢI CÓ -->
     <input type="checkbox" id="toggle" {{ $errors->registration->any() ? 'checked' : '' }}>

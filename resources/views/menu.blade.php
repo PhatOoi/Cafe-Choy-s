@@ -26,9 +26,10 @@
     <link rel="stylesheet" href="css/flaticon.css">
     <link rel="stylesheet" href="css/icomoon.css">
     <link rel="stylesheet" href="css/style.css">
+    @include('components.customer-theme')
 </head>
 
-<body>
+<body class="customer-page-menu">
 
     <!-- END nav -->
 
@@ -237,14 +238,7 @@
     <section class="menu-section">
         @if(($topProducts ?? collect())->isNotEmpty())
             <div class="menu-category-block" id="menu-cat-best-seller">
-                <h2 class="menu-category-title" style="
-                            border-bottom: 2px solid #c8b8a8;
-                            margin-top: 10px;
-                            margin-bottom: 24px;
-                            padding-bottom: 8px;
-                            color: var(--category-title-color, #1a110d);
-                            text-align: left;
-                        ">
+                <h2 class="menu-category-title menu-bestseller-title">
                     Best Seller
                 </h2>
 
@@ -327,17 +321,6 @@
             @include('components.menu-category')
         @endforeach
 
-        <style>
-            body[data-theme="dark"] .menu-category-title {
-                color: #fff !important;
-                border-bottom: 2px solid #fff !important;
-            }
-
-            body[data-theme="light"] .menu-category-title {
-                color: #1a110d !important;
-                border-bottom: 2px solid #c8b8a8 !important;
-            }
-        </style>
     </section>
 
     {{-- ===== MODAL TOPPING ===== --}}
@@ -472,6 +455,7 @@
                             </svg>
                             Thêm vào giỏ hàng
                         </button>
+                        <button type="button" class="btn-confirm btn-buy-now" onclick="confirmAddToCart(true)">Mua ngay</button>
                     </div>
                 </div>
 
@@ -1166,6 +1150,18 @@
             scroll-margin-top: 120px;
         }
 
+        .menu-section .menu-bestseller-title {
+            max-width: 1200px;
+            margin: 0 auto 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--customer-line, #e0d1c1);
+            color: var(--category-title-color, #1a110d);
+        }
+
+        .menu-offers-section + .menu-section {
+            padding-top: clamp(24px, 4vw, 42px);
+        }
+
         .menu-offers-section {
             background: #f5e7d4;
             padding: clamp(24px, 5vw, 52px) clamp(14px, 4vw, 32px);
@@ -1220,14 +1216,6 @@
 
         .product-card:hover .breakfast-combo-images .card-img {
             transform: none;
-        }
-
-        body[data-theme="dark"] .menu-offers-section {
-            background: #39261b;
-        }
-
-        body[data-theme="dark"] .menu-offers-section .menu-offers-title {
-            color: #ffe0b3;
         }
 
         .menu-grid {
@@ -1395,7 +1383,7 @@
             font-size: 1.1rem;
             font-weight: 900;
             margin-left: 1px;
-            color: #111110;
+            color: inherit;
         }
 
         .btn-add-cart {
@@ -1971,6 +1959,15 @@
             transform: scale(.97);
         }
 
+        .btn-confirm.btn-buy-now {
+            background: #b97939;
+            color: #1a110d;
+        }
+
+        .btn-confirm.btn-buy-now:hover {
+            background: #e0ad72;
+        }
+
         /* TOAST */
         .toast-wrap {
             position: fixed;
@@ -2459,7 +2456,11 @@
             document.getElementById('priceTotal').textContent = fmtPrice(unit * modalState.qty);
         }
 
-        function confirmAddToCart() {
+        let cartRequestPending = false;
+
+        function confirmAddToCart(buyNow = false) {
+            if (cartRequestPending) return;
+            cartRequestPending = true;
             var size = (document.querySelector('.size-btn.active .size-letter') || {}).textContent || 'S';
             var sugar = (document.querySelector('.option-chip[data-group="sugar"].active') || {}).dataset.val || '100%';
             var ice = (document.querySelector('.option-chip[data-group="ice"].active') || {}).dataset.val || 'Bình thường';
@@ -2485,7 +2486,8 @@
                     ice: ice,
                     toppings: toppings,
                     note: note,
-                    qty: modalState.qty
+                    qty: modalState.qty,
+                    buy_now: buyNow
                 })
             })
                 .then(res => res.json())
@@ -2501,6 +2503,11 @@
                         return;
                     }
 
+                    if (buyNow) {
+                        window.location.assign(@json(route('cart.index', ['checkout' => 1])));
+                        return;
+                    }
+
                     closeModal();
 
                     // 🔥 sửa selector cho đúng
@@ -2508,6 +2515,8 @@
 
                     showToast('Đã thêm vào giỏ hàng!');
                 })
+                .catch(() => showToast('Không thể thêm món. Vui lòng thử lại.'))
+                .finally(() => { cartRequestPending = false; });
         }
 
         function showToast(msg) {
@@ -2658,7 +2667,6 @@
     <script src="js/footer.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-@include('components.ai-bot-widget')
 </body>
 
 </html>

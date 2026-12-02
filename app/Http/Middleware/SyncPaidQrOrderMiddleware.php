@@ -18,6 +18,11 @@ class SyncPaidQrOrderMiddleware
             return $next($request);
         }
 
+        // Để request polling tự trả kết quả thanh toán và URL đánh giá.
+        if (!$request->isMethod('GET') || !$request->is('cart')) {
+            return $next($request);
+        }
+
         // Lấy id đơn QR đang chờ xác nhận được lưu trong session.
         $pendingOrderId = session('pending_qr_order_id');
 
@@ -36,11 +41,6 @@ class SyncPaidQrOrderMiddleware
         DB::table('carts')->where('user_id', auth()->id())->delete();
         session()->forget(['cart', 'pending_qr_order_id']);
 
-        // Nếu khách đang đứng ở trang cart thì điều hướng thẳng sang lịch sử đơn kèm thông báo.
-        if ($request->routeIs('cart.index') || $request->is('cart')) {
-            return redirect()->route('orders.history')->with('success', 'Đơn hàng đã được nhân viên xác nhận thanh toán và chuyển vào lịch sử đơn hàng.');
-        }
-
-        return $next($request);
+        return redirect()->route('orders.review', $pendingOrderId);
     }
 }

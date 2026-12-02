@@ -21,9 +21,10 @@
     <link rel="stylesheet" href="{{ asset('css/icomoon.css') }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @include('components.customer-theme')
 </head>
 
-<body>
+<body class="customer-page-support">
     <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
         <div class="container">
             <a class="navbar-brand mr-3" href="{{ url('/') }}">
@@ -134,13 +135,6 @@
                     <span class="contact-note">Trả lời trong 1-2 giờ</span>
                 </div>
 
-                <div class="support-contact-card" style="border-color: rgba(200,162,107,.35); background: rgba(200,162,107,.06);">
-                    <div class="contact-icon-wrap" style="background: rgba(200,162,107,.25);"><i class="fas fa-robot"></i></div>
-                    <h4 style="color: #c8a26b;">Choy AI</h4>
-                    <p>Trợ lý AI trả lời tức thì về menu, đặt hàng và mọi thắc mắc về quán</p>
-                    <a href="{{ route('ai-chat.index') }}" class="contact-action">Chat với AI ngay</a>
-                    <span class="contact-note">Phản hồi trong vài giây</span>
-                </div>
             </div>
 
             <!-- FAQ + CHAT side by side -->
@@ -394,7 +388,7 @@
         /* Contact cards */
         .support-contact-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 20px;
             margin-bottom: 64px;
         }
@@ -961,6 +955,5 @@
         supportChatPoller = setInterval(loadSupportMessages, 4000);
         @endauth
     </script>
-@include('components.ai-bot-widget')
 </body>
 </html>

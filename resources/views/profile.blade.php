@@ -21,9 +21,10 @@
     <link rel="stylesheet" href="{{ asset('css/icomoon.css') }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @include('components.customer-theme')
 </head>
 
-<body>
+<body class="customer-page-profile">
     <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
         <div class="container">
             <a class="navbar-brand mr-3" href="{{ url('/') }}">
@@ -158,6 +159,24 @@
 
                     {{-- ── Nút hành động nhanh: đến menu và lịch sử đơn ── --}}
                     <div class="profile-side-actions">
+                        <button type="button" id="profile-theme-toggle" class="profile-theme-toggle" aria-pressed="false" aria-label="Giao diện sáng">
+                            <span class="profile-theme-label">
+                                <i class="fas fa-circle-half-stroke" aria-hidden="true"></i>
+                                Giao diện
+                            </span>
+                            <span class="profile-theme-switch" aria-hidden="true">
+                                <i class="fas fa-moon"></i>
+                                <i class="fas fa-sun"></i>
+                            </span>
+                        </button>
+                        <label class="profile-palette-label" for="profile-palette">Màu chủ đạo</label>
+                        <select id="profile-palette" class="profile-palette-select">
+                            <option value="coffee">Nâu cà phê</option>
+                            <option value="pink">Hồng</option>
+                            <option value="blue">Xanh dương</option>
+                            <option value="gold">Vàng</option>
+                            <option value="green">Xanh lá</option>
+                        </select>
                         <a href="{{ url('/menu') }}" class="profile-action-btn primary-btn">
                             <i class="fas fa-mug-hot"></i>
                             Quay lại menu
@@ -286,9 +305,9 @@
                             <div style="background:#fdf8f3;border-radius:12px;padding:16px;">
                                 <div style="font-size:13px;font-weight:700;color:#5c3d2e;margin-bottom:8px;"><i class="fas fa-info-circle" style="color:#c8773a;margin-right:6px;"></i>Cách tích điểm</div>
                                 <ul style="margin:0;padding-left:16px;font-size:12px;color:#7a6652;line-height:1.9;">
-                                    <li>Mỗi <strong>10đ</strong> thanh toán = <strong>1 điểm</strong></li>
-                                    <li>Điểm được cộng khi đơn hoàn thành &amp; đã thanh toán</li>
-                                    <li>Điểm có thể dùng để giảm giá cho đơn tiếp theo (1 điểm = 1đ)</li>
+                                    <li>Tích điểm bằng <strong>10% tổng hóa đơn trước khi trừ điểm</strong></li>
+                                    <li>Điểm được cộng khi đơn đã thanh toán</li>
+                                    <li>Dùng đủ điểm để giảm đúng <strong>10%</strong> cho đơn tiếp theo (1 điểm = 1đ)</li>
                                     <li>Điểm không có hạn sử dụng</li>
                                 </ul>
                             </div>
@@ -427,6 +446,142 @@
     </footer>
 
     <style>
+        .profile-theme-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            min-height: 48px;
+            padding: 8px 10px 8px 14px;
+            border: 1px solid var(--customer-line, #594236);
+            border-radius: 14px;
+            background: var(--customer-surface, #251a15);
+            color: var(--customer-ink, #f8eee4);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color .18s ease, background-color .18s ease;
+        }
+
+        .profile-theme-toggle:hover,
+        .profile-theme-toggle:focus-visible {
+            border-color: var(--customer-accent, #edc48e);
+        }
+
+        .profile-palette-label {
+            margin: 2px 0 0;
+            color: var(--customer-muted);
+            font-size: .875rem;
+            font-weight: 600;
+        }
+
+        .profile-palette-select {
+            width: 100%;
+            min-height: 44px;
+            padding: 8px 12px;
+            border: 1px solid var(--customer-line);
+            border-radius: 12px;
+            background: var(--customer-surface);
+            color: var(--customer-ink);
+            font: inherit;
+        }
+
+        .profile-palette-select:focus-visible {
+            outline: 2px solid var(--customer-accent);
+            outline-offset: 2px;
+        }
+
+        .profile-theme-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-theme-label i {
+            color: var(--customer-accent, #edc48e);
+        }
+
+        .profile-theme-switch {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(2, 27px);
+            align-items: center;
+            height: 29px;
+            padding: 2px;
+            border-radius: 999px;
+            background: var(--customer-soft, #34251d);
+            color: var(--customer-muted, #d6c0af);
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .profile-theme-switch::before {
+            content: "";
+            position: absolute;
+            inset: 2px auto 2px 2px;
+            width: 27px;
+            border-radius: 999px;
+            background: var(--customer-switch, #c49b63);
+            transition: transform .2s ease;
+        }
+
+        .profile-theme-switch i {
+            position: relative;
+        }
+
+        .profile-theme-toggle[aria-pressed="true"] .profile-theme-switch::before {
+            transform: translateX(27px);
+        }
+
+        .profile-theme-toggle[aria-pressed="false"] .fa-moon,
+        .profile-theme-toggle[aria-pressed="true"] .fa-sun {
+            color: #30231b;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .profile-theme-toggle,
+            .profile-theme-switch::before {
+                transition: none;
+            }
+        }
+
+        [data-customer-theme="light"] .profile-section {
+            background: var(--customer-bg);
+            color: #30231b;
+            color-scheme: light;
+        }
+
+        [data-customer-theme="light"] .profile-section :is(.profile-side-card, .profile-panel) {
+            background: var(--customer-surface);
+            border-color: var(--customer-line);
+        }
+
+        [data-customer-theme="light"] .profile-section :is(.profile-hero h1, .profile-user-name, .quick-item strong, .panel-heading h3, .info-value, .status-title, .form-field label, .form-field input, .secondary-btn) {
+            color: #30231b;
+        }
+
+        [data-customer-theme="light"] .profile-section :is(.profile-hero p, .profile-user-email, .quick-label, .info-title, .info-value.is-empty, .status-copy) {
+            color: #685448;
+        }
+
+        [data-customer-theme="light"] .profile-section :is(.profile-kicker, .profile-role-label, .panel-kicker, .info-icon-wrap) {
+            color: var(--customer-accent);
+        }
+
+        [data-customer-theme="light"] .profile-section :is(.quick-item, .info-card, .status-card, .form-field input, .secondary-btn) {
+            background: var(--customer-soft);
+            border-color: var(--customer-line);
+        }
+
+        [data-customer-theme="dark"][data-customer-palette]:not([data-customer-palette="coffee"]) .profile-section :is(.profile-side-card, .profile-panel) {
+            background: var(--customer-surface);
+            border-color: var(--customer-line);
+        }
+
+        [data-customer-theme="light"] .profile-section .success-alert { color: #1c6538; }
+        [data-customer-theme="light"] .profile-section .error-alert { color: #8c2427; }
+
         .profile-section {
             padding: 110px 0 90px;
         }
@@ -1151,7 +1306,6 @@
             }
         });
     </script>
-@include('components.ai-bot-widget')
 </body>
 
 </html>

@@ -1,0 +1,208 @@
+html[data-customer-theme="light"] {
+    color-scheme: light;
+    --customer-bg: #f5eee6;
+    --customer-surface: #fffdf9;
+    --customer-soft: #f0e3d6;
+    --customer-ink: #30231b;
+    --customer-muted: #685448;
+    --customer-line: #e0d1c1;
+    --customer-accent: #805222;
+}
+
+html[data-customer-theme="dark"] {
+    color-scheme: dark;
+    --customer-bg: #1a110d;
+    --customer-surface: #251a15;
+    --customer-soft: #34251d;
+    --customer-ink: #f8eee4;
+    --customer-muted: #d6c0af;
+    --customer-line: #594236;
+    --customer-accent: #edc48e;
+}
+
+html[data-customer-palette="pink"] { --palette-color: #c54f78; }
+html[data-customer-palette="blue"] { --palette-color: #387abe; }
+html[data-customer-palette="gold"] { --palette-color: #ad7b11; }
+html[data-customer-palette="green"] { --palette-color: #398358; }
+
+html[data-customer-theme="light"][data-customer-palette]:not([data-customer-palette="coffee"]) {
+    --customer-bg: color-mix(in srgb, var(--palette-color) 11%, #fff);
+    --customer-surface: color-mix(in srgb, var(--palette-color) 4%, #fff);
+    --customer-soft: color-mix(in srgb, var(--palette-color) 19%, #fff);
+    --customer-line: color-mix(in srgb, var(--palette-color) 35%, #fff);
+    --customer-accent: color-mix(in srgb, var(--palette-color) 72%, #151515);
+    --customer-navbar: color-mix(in srgb, var(--palette-color) 28%, #fff);
+    --customer-switch: color-mix(in srgb, var(--palette-color) 55%, #fff);
+}
+
+html[data-customer-theme="dark"][data-customer-palette]:not([data-customer-palette="coffee"]) {
+    --customer-bg: color-mix(in srgb, var(--palette-color) 16%, #100e10);
+    --customer-surface: color-mix(in srgb, var(--palette-color) 23%, #171416);
+    --customer-soft: color-mix(in srgb, var(--palette-color) 28%, #221c20);
+    --customer-line: color-mix(in srgb, var(--palette-color) 46%, #30292e);
+    --customer-accent: color-mix(in srgb, var(--palette-color) 43%, #fff);
+    --customer-navbar: color-mix(in srgb, var(--palette-color) 24%, #141114);
+    --customer-switch: var(--customer-accent);
+}
+
+html[data-customer-theme] body {
+    background-color: var(--customer-bg);
+    color: var(--customer-ink);
+    --category-title-color: var(--customer-ink);
+}
+
+html[data-customer-theme] :is(.menu-hero, .menu-section, .order-history-section, .support-section),
+html[data-customer-theme] .customer-page-home .ftco-section:not(.ftco-counter),
+html[data-customer-theme] .customer-page-cart .ftco-section {
+    background: var(--customer-bg);
+    color: var(--customer-ink);
+}
+
+html[data-customer-theme] .customer-page-home .ftco-services .services .heading {
+    color: var(--customer-ink);
+}
+
+html[data-customer-theme] .customer-page-home .ftco-services .services .media-body {
+    color: var(--customer-muted);
+}
+
+html[data-customer-theme] .customer-page-home .ftco-services .services .icon {
+    margin-bottom: 24px;
+    border-color: var(--customer-line);
+    border-radius: 18px;
+    background: var(--customer-soft);
+    color: var(--customer-accent);
+}
+
+html[data-customer-theme] .customer-page-home .ftco-services .services .icon span {
+    color: inherit;
+}
+
+html[data-customer-theme] .menu-directory-section {
+    padding-top: clamp(12px, 2vw, 24px);
+    background: linear-gradient(to bottom, var(--customer-bg), var(--customer-soft) 72px);
+}
+
+html[data-customer-theme] .menu-directory-section:has(+ .menu-section) {
+    background: linear-gradient(to bottom, var(--customer-bg), var(--customer-soft) 72px, var(--customer-soft) calc(100% - 48px), var(--customer-bg));
+}
+
+html[data-customer-theme] .menu-offers-section {
+    background: linear-gradient(to bottom, var(--customer-soft) 0%, var(--customer-soft) calc(100% - 68px), var(--customer-bg) 100%);
+}
+
+html[data-customer-theme] :is(.menu-directory-shell, .menu-directory-link, .product-card, .history-summary-card, .order-history-card, .history-empty, .support-contact-card, .faq-section, .support-chat-shell),
+html[data-customer-theme] .cart-section-container :is(.card, .cart-table, .modal-content),
+html[data-customer-theme] .customer-page-payment :is(.card, .success-card),
+html[data-customer-theme] .customer-page-order-review main {
+    background: var(--customer-surface);
+    color: var(--customer-ink);
+    border-color: var(--customer-line);
+}
+
+html[data-customer-theme] :is(.order-meta-item, .order-item-row, .faq-item, .faq-question, .support-chat-header, .support-chat-bubble),
+html[data-customer-theme] .customer-page-payment .pay-method,
+html[data-customer-theme] .cart-section-container .cart-table thead,
+html[data-customer-theme] :is(.sheet-scroll, .sheet-section, .confirm-row, .size-btn:not(.active), .topping-item:not(.active), .option-chip:not(.active), .qty-num, .qty-btn, #noteInput) {
+    background: var(--customer-soft);
+    color: var(--customer-ink);
+    border-color: var(--customer-line);
+}
+
+html[data-customer-theme] :is(.menu-title, .menu-category-title, .menu-offers-title, .menu-directory-label, .card-name, .card-price, .order-code, .order-item-title, .order-item-side, .tp-name, .price-total),
+html[data-customer-theme] :is(.history-hero, .history-empty, .support-hero, .support-contact-card, .faq-section) :is(h1, h2, h3),
+html[data-customer-theme] :is(.history-summary-card, .order-meta-item) strong,
+html[data-customer-theme] .cart-section-container :is(h1, h5, .cart-product-name, .cart-table td, .cart-table th),
+html[data-customer-theme] .customer-page-payment :is(.card-title, .item-name, .item-price, .order-total, .bank-info div, .bank-info b, .pay-method span),
+html[data-customer-theme] .customer-page-home :is(.ftco-section:not(.ftco-counter), .ftco-about) :is(.heading-section h2, .heading h3) {
+    color: var(--customer-ink);
+}
+
+html[data-customer-theme] :is(.card-desc, .card-cat, .menu-sub, .order-date, .order-meta-item span, .order-item-notes p, .order-action-note, .contact-note, .faq-answer, .price-label, .tp-price),
+html[data-customer-theme] :is(.history-hero, .history-empty, .support-hero, .support-contact-card) p,
+html[data-customer-theme] .customer-page-order-review .review-result p {
+    color: var(--customer-muted);
+}
+
+html[data-customer-theme] :is(.menu-tagline, .menu-directory-kicker, .menu-subcategory-label, .history-kicker, .support-kicker, .option-label, .sheet-section-title) {
+    color: var(--customer-accent);
+}
+
+html[data-customer-theme] :is(.cart-qty-input, #noteInput),
+html[data-customer-theme] .customer-page-payment .form-group :is(input, textarea, select),
+html[data-customer-theme] .customer-page-order-review :is(textarea, .action-secondary) {
+    background: var(--customer-surface);
+    color: var(--customer-ink);
+    border-color: var(--customer-line);
+}
+
+html[data-customer-theme] .cart-section-container :is(.cart-table, .cart-table thead, .cart-table tr, .cart-table th, .cart-table td, #cart-summary-section .card) {
+    background: transparent;
+}
+
+html[data-customer-theme] .cart-section-container .cart-table :is(th, td) {
+    border: 0 !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--customer-line) 55%, transparent) !important;
+}
+
+html[data-customer-theme] .cart-section-container .cart-table .cart-product-meta {
+    color: var(--customer-muted) !important;
+}
+
+html[data-customer-theme="light"] body #ftco-navbar {
+    background: var(--customer-navbar, #e5d2bc) !important;
+    border-bottom: 1px solid var(--customer-navbar, #cfb69a);
+    color: #281a12;
+}
+
+html[data-customer-theme="light"] #ftco-navbar .navbar-nav .nav-link {
+    color: #281a12 !important;
+    font-weight: 600;
+}
+
+html[data-customer-theme="light"] #ftco-navbar .icon-shopping_cart {
+    color: #51321f;
+}
+
+html[data-customer-theme="light"] .search-bar {
+    background: var(--customer-surface, #faf2e7);
+    border: 1px solid var(--customer-line, #bda589);
+}
+
+html[data-customer-theme="dark"][data-customer-palette]:not([data-customer-palette="coffee"]) body :is(#ftco-navbar, .coffee-footer) {
+    background: var(--customer-navbar) !important;
+}
+
+html[data-customer-theme="light"] .search-bar:focus-within {
+    border-color: var(--customer-accent);
+}
+
+html[data-customer-theme="light"] .search-bar .search-bar-input {
+    color: var(--customer-ink);
+}
+
+html[data-customer-theme="light"] .search-bar .search-bar-input::placeholder,
+html[data-customer-theme="light"] .search-bar .search-bar-mic {
+    color: var(--customer-muted);
+}
+
+html[data-customer-theme="light"] body .coffee-footer {
+    background: var(--customer-soft) !important;
+    color: var(--customer-ink);
+}
+
+html[data-customer-theme="light"] :is(#ftco-navbar, .coffee-footer) :is(.nav-link, .navbar-brand, .navbar-brand small, .navbar-toggler, .footer-links a, .footer-brand p, .contact-item, .copyright p) {
+    color: var(--customer-ink) !important;
+}
+
+html[data-customer-theme="light"] .customer-page-home .ftco-about .one-half {
+    background-color: var(--customer-surface);
+    color: var(--customer-muted);
+}
+
+html[data-customer-theme="dark"] :is(.customer-page-login, [class^="customer-page-forgot-password"]) > .container,
+html[data-customer-theme="dark"] :is(.customer-page-login, [class^="customer-page-forgot-password"]) .input-box input {
+    background: var(--customer-surface);
+    color: var(--customer-ink);
+    border-color: var(--customer-line);
+}

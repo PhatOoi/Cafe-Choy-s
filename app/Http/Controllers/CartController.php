@@ -14,6 +14,7 @@ use App\Models\Payment;
 use App\Support\DailyRevenueSnapshotService;
 use App\Support\DailyMenuOffers;
 use App\Support\BreakfastCombos;
+use App\Support\LoyaltyPoints;
 
 // Controller xử lý toàn bộ nghiệp vụ giỏ hàng và checkout của khách.
 class CartController extends Controller
@@ -57,26 +58,6 @@ class CartController extends Controller
         }
 
         return $total;
-    }
-
-    /**
-     * Tính số điểm tối đa khách được phép dùng theo giá trị đơn hàng:
-     * - Dưới 200.000đ  : làm tròn xuống bội 10.000đ (giảm phần dư % 10.000)
-     * - Từ 200.000 đến < 300.000đ : tương tự (làm tròn)
-     * - Từ 300.000đ trở lên        : tối đa 10% giá trị đơn
-     */
-    private function calcMaxPointsDiscount(int $baseTotal): int
-    {
-        if ($baseTotal >= 300000) {
-            return (int) floor($baseTotal * 0.1);
-        }
-        $remainder = $baseTotal % 10000;
-        // Đơn đã tròn bội 10.000 (vd: 120k, 140k) → áp dụng 10%
-        if ($remainder === 0) {
-            return (int) floor($baseTotal * 0.1);
-        }
-        // Đơn có lẻ → chỉ được giảm phần lẻ để làm tròn (vd: 45k→trừ 5k, 175k→trừ 5k)
-        return $remainder;
     }
 
     // Xác định option nào hợp lệ theo category của sản phẩm.
@@ -386,6 +367,13 @@ class CartController extends Controller
             ], 401);
         }
 
+        if ($request->boolean('buy_now') && session()->has('pending_qr_order_id')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Vui lòng kiểm tra đơn QR đang chờ xác nhận trong giỏ hàng trước khi mua thêm.',
+            ], 422);
+        }
+
         // Lấy sản phẩm từ database để chắc chắn id hợp lệ.
         $product = Product::with('category')->find($request->product_id);
 
@@ -630,49 +618,54 @@ class CartController extends Controller
             ], 422);
         }
 
-        $user = auth()->user();
-        $baseTotal = $this->calculateCartTotal($cart);
-        $usePoints = (bool) $request->input('use_points', false);
-        $maxPointsAllowed = $this->calcMaxPointsDiscount((int) $baseTotal);
-        $pointsUsed = $usePoints ? (int) min($user->loyalty_points, $maxPointsAllowed) : 0;
-        $finalTotal = max(0, $baseTotal - $pointsUsed);
+        return DB::transaction(function () use ($request, $cart) {
+            $user = auth()->user()->newQuery()->lockForUpdate()->findOrFail(auth()->id());
+            $baseTotal = $this->calculateCartTotal($cart);
+            $usePoints = $request->boolean('use_points');
+            $pointsUsed = $usePoints ? LoyaltyPoints::discount($baseTotal, (int) $user->loyalty_points) : 0;
+            if ($usePoints && $pointsUsed === 0) {
+                return response()->json(['success' => false, 'message' => 'Bạn chưa đủ điểm để giảm 10% giá trị đơn hàng.'], 422);
+            }
+            $pointsEarned = LoyaltyPoints::earned($baseTotal);
+            $finalTotal = max(0, $baseTotal - $pointsUsed);
 
-        // Đơn tiền mặt được xem là đã xác nhận và đã thanh toán ngay.
-        $order = $this->createOrderFromCart($cart, $baseTotal, [
-            'status' => 'confirmed',
-            'discount_amount' => $pointsUsed,
-            'points_used' => $pointsUsed,
-            'final_price' => $finalTotal,
-            'note' => 'Thanh toán tiền mặt tại quầy - đơn hàng đã được xác nhận',
-        ], [
-            'method' => 'cash',
-            'status' => 'paid',
-            'amount' => $finalTotal,
-            'paid_at' => now(),
-        ]);
+            // Đơn tiền mặt được xem là đã xác nhận và đã thanh toán ngay.
+            $order = $this->createOrderFromCart($cart, $baseTotal, [
+                'status' => 'confirmed',
+                'discount_amount' => $pointsUsed,
+                'points_used' => $pointsUsed,
+                'points_earned' => $pointsEarned,
+                'final_price' => $finalTotal,
+                'note' => 'Thanh toán tiền mặt tại quầy - đơn hàng đã được xác nhận',
+            ], [
+                'method' => 'cash',
+                'status' => 'paid',
+                'amount' => $finalTotal,
+                'paid_at' => now(),
+            ]);
 
-        // Trừ điểm đã dùng và cộng điểm mới = số tiền thực trả / 10 (10đ = 1 điểm).
-        $user->loyalty_points = $user->loyalty_points - $pointsUsed + (int) floor($finalTotal / 10);
-        $user->save();
+            $user->loyalty_points = $user->loyalty_points - $pointsUsed + $pointsEarned;
+            $user->save();
 
-        // Đồng bộ báo cáo doanh thu vì đây là đơn đã paid.
-        $this->syncDailyRevenueSnapshots();
+            // Đồng bộ báo cáo doanh thu vì đây là đơn đã paid.
+            $this->syncDailyRevenueSnapshots();
 
-        // Xóa cart khỏi session sau khi checkout thành công.
-        session()->forget(['cart', 'pending_qr_order_id']);
+            // Xóa cart khỏi session sau khi checkout thành công.
+            session()->forget(['cart', 'pending_qr_order_id']);
 
-        $msg = 'Thanh toán thành công!';
-        if ($pointsUsed > 0) {
-            $msg .= ' Đã dùng ' . number_format($pointsUsed, 0, ',', '.') . ' điểm, tiết kiệm ' . number_format($pointsUsed, 0, ',', '.') . 'đ.';
-        }
+            $msg = 'Thanh toán thành công!';
+            if ($pointsUsed > 0) {
+                $msg .= ' Đã dùng ' . number_format($pointsUsed, 0, ',', '.') . ' điểm, tiết kiệm ' . number_format($pointsUsed, 0, ',', '.') . 'đ.';
+            }
 
-        return response()->json([
-            'success' => true,
-            'message' => $msg,
-            'order_id' => $order->id,
-            'cart_count' => 0,
-            'redirect_url' => route('orders.history')
-        ]);
+            return response()->json([
+                'success' => true,
+                'message' => $msg,
+                'order_id' => $order->id,
+                'cart_count' => 0,
+                'redirect_url' => route('orders.review', $order->id)
+            ]);
+        });
     }
 
     // Gửi yêu cầu xác nhận thanh toán QR cho staff kiểm tra thủ công.
@@ -715,45 +708,49 @@ class CartController extends Controller
             }
         }
 
-        $baseTotal = $this->calculateCartTotal($cart);
-        $qrNote = trim((string) $request->input('qr_note', ''));
-        $usePoints = (bool) $request->input('use_points', false);
-        $user = auth()->user();
-        $maxPointsAllowed = $this->calcMaxPointsDiscount((int) $baseTotal);
-        $pointsUsed = $usePoints ? (int) min($user->loyalty_points, $maxPointsAllowed) : 0;
-        $finalTotal = max(0, $baseTotal - $pointsUsed);
+        return DB::transaction(function () use ($request, $cart) {
+            $baseTotal = $this->calculateCartTotal($cart);
+            $qrNote = trim((string) $request->input('qr_note', ''));
+            $usePoints = $request->boolean('use_points');
+            $user = auth()->user()->newQuery()->lockForUpdate()->findOrFail(auth()->id());
+            $pointsUsed = $usePoints ? LoyaltyPoints::discount($baseTotal, (int) $user->loyalty_points) : 0;
+            if ($usePoints && $pointsUsed === 0) {
+                return response()->json(['success' => false, 'message' => 'Bạn chưa đủ điểm để giảm 10% giá trị đơn hàng.'], 422);
+            }
+            $finalTotal = max(0, $baseTotal - $pointsUsed);
 
-        // Đơn QR ban đầu chỉ ở trạng thái pending cho tới khi staff đối chiếu payment thành công.
-        $order = $this->createOrderFromCart($cart, $baseTotal, [
-            'status' => 'pending',
-            'discount_amount' => $pointsUsed,
-            'points_used' => $pointsUsed,
-            'final_price' => $finalTotal,
-            'note' => $qrNote !== ''
-                ? 'Khách đã gửi xác nhận chuyển khoản QR. Mã tham chiếu: ' . $qrNote
-                : 'Khách đã gửi xác nhận chuyển khoản QR.',
-        ], [
-            'method' => 'bank_transfer',
-            'status' => 'pending',
-            'amount' => $finalTotal,
-            'ref_code' => $qrNote !== '' ? $qrNote : null,
-        ]);
+            // Đơn QR ban đầu chỉ ở trạng thái pending cho tới khi staff đối chiếu payment thành công.
+            $order = $this->createOrderFromCart($cart, $baseTotal, [
+                'status' => 'pending',
+                'discount_amount' => $pointsUsed,
+                'points_used' => $pointsUsed,
+                'final_price' => $finalTotal,
+                'note' => $qrNote !== ''
+                    ? 'Khách đã gửi xác nhận chuyển khoản QR. Mã tham chiếu: ' . $qrNote
+                    : 'Khách đã gửi xác nhận chuyển khoản QR.',
+            ], [
+                'method' => 'bank_transfer',
+                'status' => 'pending',
+                'amount' => $finalTotal,
+                'ref_code' => $qrNote !== '' ? $qrNote : null,
+            ]);
 
-        // Nếu dùng điểm, trừ ngay khi gửi đơn (trước khi QR được xác nhận) để tránh dùng 2 lần.
-        if ($pointsUsed > 0) {
-            $user->loyalty_points = max(0, $user->loyalty_points - $pointsUsed);
-            $user->save();
-        }
+            // Nếu dùng điểm, trừ ngay khi gửi đơn (trước khi QR được xác nhận) để tránh dùng 2 lần.
+            if ($pointsUsed > 0) {
+                $user->loyalty_points = max(0, $user->loyalty_points - $pointsUsed);
+                $user->save();
+            }
 
-        // Lưu id đơn đang chờ để frontend có thể poll trạng thái xác nhận.
-        session()->put('pending_qr_order_id', $order->id);
+            // Lưu id đơn đang chờ để frontend có thể poll trạng thái xác nhận.
+            session()->put('pending_qr_order_id', $order->id);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Đã gửi yêu cầu xác nhận. Nhân viên sẽ kiểm tra và xác nhận sau khi đối chiếu thanh toán QR của bạn.',
-            'order_id' => $order->id,
-            'cart_count' => $this->getCartCount($cart),
-        ]);
+            return response()->json([
+                'success' => true,
+                'message' => 'Đã gửi yêu cầu xác nhận. Nhân viên sẽ kiểm tra và xác nhận sau khi đối chiếu thanh toán QR của bạn.',
+                'order_id' => $order->id,
+                'cart_count' => $this->getCartCount($cart),
+            ]);
+        });
     }
 
     // Frontend gọi API này theo chu kỳ để biết đơn QR đã được duyệt chưa.
@@ -797,6 +794,7 @@ class CartController extends Controller
 
         // Khi staff xác nhận payment thành paid, frontend được báo để redirect lịch sử đơn.
         if ($payment->status === 'paid') {
+            DB::table('carts')->where('user_id', auth()->id())->delete();
             session()->forget(['cart', 'pending_qr_order_id']);
 
             return response()->json([
@@ -804,7 +802,7 @@ class CartController extends Controller
                 'has_pending_qr' => false,
                 'paid' => true,
                 'cart_count' => 0,
-                'redirect_url' => route('orders.history'),
+                'redirect_url' => route('orders.review', $pendingOrderId),
                 'message' => 'Đơn hàng của bạn đã được nhân viên xác nhận thanh toán.',
             ]);
         }

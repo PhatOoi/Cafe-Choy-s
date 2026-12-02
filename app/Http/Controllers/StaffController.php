@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\WorkScheduleBoardLock;
 use App\Models\Overtime;
 use App\Support\DailyRevenueSnapshotService;
+use App\Support\LoyaltyPoints;
 use App\Models\WorkScheduleRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -237,7 +238,7 @@ class StaffController extends Controller
             if ($orderUser) {
                 $pointsUsed   = (int) ($order->points_used ?? 0);
                 $wasPaid      = optional($order->payment)->status === 'paid';
-                $pointsEarned = $wasPaid ? (int) floor($order->final_price / 10) : 0;
+                $pointsEarned = $wasPaid ? ($order->points_earned ?? (int) floor($order->final_price / 10)) : 0;
                 // Hoàn điểm đã dùng, trừ điểm đã nhận (nếu đơn đã thanh toán).
                 $orderUser->loyalty_points = max(0, $orderUser->loyalty_points + $pointsUsed - $pointsEarned);
                 $orderUser->save();
@@ -272,10 +273,14 @@ class StaffController extends Controller
 
         // Cập nhật payment và order trong cùng transaction để tránh lệch trạng thái.
         DB::transaction(function () use ($order) {
-            $order->payment->update([
+            $updated = $order->payment()->where('status', '!=', 'paid')->update([
                 'status' => 'paid',
                 'paid_at' => now(),
             ]);
+
+            if (!$updated) {
+                return;
+            }
 
             if (in_array($order->status, ['pending', 'confirmed'], true)) {
                 $order->status = 'confirmed';
@@ -285,19 +290,12 @@ class StaffController extends Controller
                 $order->assigned_staff_id = Auth::id();
             }
 
+            $order->points_earned = LoyaltyPoints::earned((float) $order->total_price);
             $order->save();
 
+            $order->user()->increment('loyalty_points', $order->points_earned);
             DB::table('carts')->where('user_id', $order->user_id)->delete();
         });
-
-        // Cộng điểm tích lũy cho khách = số tiền thực trả / 10 (10đ = 1 điểm).
-        if ($order->user_id) {
-            $orderUser = \App\Models\User::find($order->user_id);
-            if ($orderUser) {
-                $orderUser->loyalty_points = $orderUser->loyalty_points + (int) floor($order->final_price / 10);
-                $orderUser->save();
-            }
-        }
 
         // Khi payment chuyển sang paid thì snapshot doanh thu cũng cần cập nhật.
         $this->syncDailyRevenueSnapshots();
@@ -400,11 +398,18 @@ class StaffController extends Controller
             // Tính giảm giá bằng điểm nếu khách đồng ý dùng điểm.
             $pointsUsed = 0;
             $discountAmount = 0;
-            if ($customerUser && $request->boolean('use_points') && $customerUser->loyalty_points > 0) {
-                $maxDiscount = $this->calcMaxPointsDiscountForStaff((int) $totalPrice, (int) $customerUser->loyalty_points);
-                $pointsUsed  = $maxDiscount;
+            if ($customerUser) {
+                $customerUser = $customerUser->newQuery()->lockForUpdate()->findOrFail($customerUser->id);
+            }
+            if ($customerUser && $request->boolean('use_points')) {
+                $pointsUsed = LoyaltyPoints::discount($totalPrice, (int) $customerUser->loyalty_points);
+                if ($pointsUsed === 0) {
+                    DB::rollBack();
+                    return back()->withInput()->with('error', 'Khách hàng chưa đủ điểm để giảm 10% giá trị đơn hàng.');
+                }
                 $discountAmount = $pointsUsed;
             }
+            $pointsEarned = $customerUser ? LoyaltyPoints::earned($totalPrice) : 0;
             $finalPrice = max(0, $totalPrice - $discountAmount);
 
             // Xác định phương thức thanh toán và note của đơn tại quán.
@@ -431,6 +436,7 @@ class StaffController extends Controller
                 'total_price'       => $totalPrice,
                 'discount_amount'   => $discountAmount,
                 'points_used'       => $pointsUsed,
+                'points_earned'     => $pointsEarned,
                 'final_price'       => $finalPrice,
                 'note'              => $orderNote !== '' ? $orderNote : 'Bán tại quán',
                 'created_at'        => now(),
@@ -470,21 +476,19 @@ class StaffController extends Controller
                 'ref_code' => $paymentMethod === 'bank_transfer' && $qrNote !== '' ? $qrNote : null,
             ]);
 
-            DB::commit();
-
             // Cập nhật điểm tích lũy cho khách: trừ điểm đã dùng, cộng điểm từ đơn mới.
             if ($customerUser) {
-                $pointsEarned = (int) floor($finalPrice / 10);
                 $customerUser->loyalty_points = max(0, $customerUser->loyalty_points - $pointsUsed) + $pointsEarned;
                 $customerUser->save();
             }
+
+            DB::commit();
 
             // Đồng bộ báo cáo sau khi đơn tại quán đã được tạo và thanh toán.
             $this->syncDailyRevenueSnapshots();
 
             $successMsg = 'Tạo đơn tại quán thành công! Mã đơn #' . $order->id;
             if ($customerUser) {
-                $pointsEarned = (int) floor($finalPrice / 10);
                 $parts = [];
                 if ($pointsUsed > 0) $parts[] = 'giảm ' . number_format($pointsUsed, 0, ',', '.') . 'đ bằng điểm';
                 $parts[] = 'cộng ' . $pointsEarned . ' điểm';
@@ -521,7 +525,7 @@ class StaffController extends Controller
 
         // Tính số điểm tối đa có thể dùng (dựa trên tổng đơn nếu truyền lên, hoặc trả điểm thô).
         $baseTotal = (int) $request->input('total', 0);
-        $maxDiscount = $baseTotal > 0 ? $this->calcMaxPointsDiscountForStaff($baseTotal, (int) $user->loyalty_points) : null;
+        $maxDiscount = $baseTotal > 0 ? LoyaltyPoints::discount($baseTotal, (int) $user->loyalty_points) : null;
 
         return response()->json([
             'found'          => true,
@@ -531,18 +535,6 @@ class StaffController extends Controller
             'loyalty_points' => $user->loyalty_points,
             'max_discount'   => $maxDiscount,
         ]);
-    }
-
-    // Tính số điểm có thể dùng tối đa cho một đơn tại quán (copy logic CartController).
-    private function calcMaxPointsDiscountForStaff(int $baseTotal, int $userPoints): int
-    {
-        if ($baseTotal >= 300000) {
-            $max = (int) floor($baseTotal * 0.1);
-        } else {
-            $remainder = $baseTotal % 10000;
-            $max = $remainder === 0 ? (int) floor($baseTotal * 0.1) : $remainder;
-        }
-        return min($max, $userPoints);
     }
 
     // Mở trang xem/sửa đơn hiện tại cho staff.

@@ -26,6 +26,7 @@ class Order extends Model
         'total_price',
         'discount_amount',
         'points_used',
+        'points_earned',
         'final_price',
         'note',
     ];
@@ -67,6 +68,11 @@ class Order extends Model
     public function payment()
     {
         return $this->hasOne(Payment::class);
+    }
+
+    public function review()
+    {
+        return $this->hasOne(OrderReview::class);
     }
 
     // Accessor đổi status code sang nhãn tiếng Việt để hiển thị UI.
