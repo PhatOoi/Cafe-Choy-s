@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\ForgotPasswordController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
@@ -17,14 +18,7 @@ use Illuminate\Http\Request;
 
 // ── PUBLIC ────────────────────────────────────────────────────
 // Các route mở cho khách chưa đăng nhập hoặc mọi người dùng truy cập.
-Route::get('/', function () {
-    // Nếu là nhân viên đã đăng nhập thì bỏ qua trang chủ khách và vào dashboard staff.
-    if (auth()->check() && auth()->user()->isStaff()) {
-        return redirect()->route('staff.dashboard');
-    }
-
-    return view('home');
-});
+Route::get('/', [HomeController::class, 'index']);
 Route::get('/menu', [MenuController::class, 'index']);
 
 // FIX: /search trùng lặp — giữ SearchController, xóa MenuController::search

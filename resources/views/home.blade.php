@@ -332,7 +332,7 @@
                             <div class="block-18 text-center">
                                 <div class="text">
                                     <div class="icon"><span class="flaticon-coffee-cup"></span></div>
-                                    <strong class="number" data-number="21">0</strong>
+                                    <strong class="number" data-number="3">3</strong>
                                     <span>Giải Thưởng</span>
                                 </div>
                             </div>
@@ -341,7 +341,7 @@
                             <div class="block-18 text-center">
                                 <div class="text">
                                     <div class="icon"><span class="flaticon-coffee-cup"></span></div>
-                                    <strong class="number" data-number="10567">0</strong>
+                                    <strong class="number" data-number="{{ $happyCustomers }}">{{ $happyCustomers }}</strong>
                                     <span>Khách hàng hạnh phúc</span>
                                 </div>
                             </div>
@@ -350,7 +350,7 @@
                             <div class="block-18 text-center">
                                 <div class="text">
                                     <div class="icon"><span class="flaticon-coffee-cup"></span></div>
-                                    <strong class="number" data-number="254">0</strong>
+                                    <strong class="number" data-number="{{ $staffCount }}">{{ $staffCount }}</strong>
                                     <span>Nhân Viên</span>
                                 </div>
                             </div>
