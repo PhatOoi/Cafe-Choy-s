@@ -260,6 +260,11 @@ html[data-customer-theme="light"] #cart-total {
     color: #9a262d !important;
 }
 
+html[data-customer-theme="light"] .order-history-section .order-item-side > span {
+    color: var(--customer-ink);
+    opacity: 1;
+}
+
 html[data-customer-theme="light"] .order-status:is(.status-confirmed, .status-ready, .status-delivered) {
     background: #e5f4e9;
     color: #205a36;
