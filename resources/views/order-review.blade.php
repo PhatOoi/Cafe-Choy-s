@@ -85,9 +85,11 @@
                     Cho phép hiển thị góp ý của tôi trên Trang chủ.
                 </label>
                 <label style="display: block; margin-top: 8px;">
-                    <input type="checkbox" name="share_name" value="1" @checked(old('share_name'))>
-                    Hiển thị tên hồ sơ của tôi cùng đánh giá trên Trang chủ.
+                    <input type="hidden" name="anonymous" value="0">
+                    <input type="checkbox" name="anonymous" value="1" @checked(old('anonymous'))>
+                    Đánh giá ẩn danh
                 </label>
+                <small>Chọn ẩn danh nếu bạn muốn ẩn tên và ảnh đại diện trên Trang chủ.</small>
                 <div class="actions">
                     <button class="action" type="submit">Gửi ngay</button>
                     <a class="action action-secondary" href="{{ route('orders.history') }}">Để sau</a>

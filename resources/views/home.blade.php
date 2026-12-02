@@ -377,7 +377,13 @@
             <div class="home-review-grid" aria-live="polite">
                 @forelse($customerReviews as $review)
                     <article class="home-review-card">
-                        <p class="home-review-author">{{ $review->share_name ? ($review->order->user?->name ?? 'Khách ẩn danh') : 'Khách ẩn danh' }}</p>
+                        @php($reviewer = $review->share_name ? $review->order->user : null)
+                        <p class="home-review-author">
+                            @if($reviewer)
+                                <img src="{{ $reviewer->avatar_url ? asset('storage/' . $reviewer->avatar_url) : asset('images/user.jpg') }}" alt="" width="32" height="32" loading="lazy">
+                            @endif
+                            <span>{{ $reviewer?->name ?? 'Khách ẩn danh' }}</span>
+                        </p>
                         <p class="home-review-rating">
                             <span aria-hidden="true">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
                             <span>{{ $review->rating }}/5 sao</span>
@@ -430,7 +436,8 @@
         .home-review-card { padding: 18px; border: 1px solid #594538; border-radius: 14px; background: #281e18; overflow-wrap: anywhere; }
         .home-review-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #f0c786; font-weight: 700; }
         .home-review-card p { margin-bottom: 8px; }
-        .home-review-author { color: #fff4e8; font-weight: 700; }
+        .home-review-author { display: flex; align-items: center; gap: 8px; color: #fff4e8; font-weight: 700; }
+        .home-review-author img { flex: none; border-radius: 50%; object-fit: cover; }
         .home-review-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: .875rem; }
         .home-review-meta time::before { content: "·"; margin-right: 10px; color: #c49b63; }
         .home-review-card ul { margin: 0; padding-left: 20px; }

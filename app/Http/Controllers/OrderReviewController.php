@@ -31,13 +31,16 @@ class OrderReviewController extends Controller
             'rating' => ['required', 'integer', 'between:1,5'],
             'feedback' => ['nullable', 'string', 'max:2000'],
             'share_feedback' => ['sometimes', 'boolean'],
-            'share_name' => ['sometimes', 'boolean'],
+            'anonymous' => ['required', 'boolean'],
         ], [
             'rating.required' => 'Vui lòng chọn số sao.',
             'rating.integer' => 'Vui lòng chọn từ 1 đến 5 sao.',
             'rating.between' => 'Vui lòng chọn từ 1 đến 5 sao.',
             'feedback.max' => 'Góp ý không được dài quá 2.000 ký tự.',
         ]);
+
+        $data['share_name'] = !(bool) $data['anonymous'];
+        unset($data['anonymous']);
 
         $review = $order->review()->firstOrCreate([], $data);
 
