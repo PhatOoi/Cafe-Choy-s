@@ -142,6 +142,22 @@
                         <p class="profile-user-email">{{ $user->email }}</p>
                     </div>
 
+                    <details class="profile-avatar-picker" @if($errors->avatar->any()) open @endif>
+                        <summary>Chọn ảnh hoạt hình</summary>
+                        <form action="{{ route('profile.avatar') }}" method="POST" class="profile-avatar-options">
+                            @csrf
+                            @foreach(config('avatar-presets') as $preset => $character)
+                                <button type="submit" name="avatar_preset" value="{{ $preset }}">
+                                    <img src="{{ asset("images/avatar-presets/{$preset}.jpg") }}" alt="" width="48" height="48">
+                                    <span>{{ $character }}</span>
+                                </button>
+                            @endforeach
+                        </form>
+                        @foreach($errors->avatar->all() as $message)
+                            <p class="profile-alert error-alert" role="alert">{{ $message }}</p>
+                        @endforeach
+                    </details>
+
                     <div class="profile-quick-list">
                         <div class="quick-item">
                             <span class="quick-label">Đơn đã lưu</span>
@@ -446,6 +462,55 @@
     </footer>
 
     <style>
+        .profile-avatar-picker {
+            margin-top: 16px;
+            padding: 10px 12px;
+            border: 1px solid var(--customer-line);
+            border-radius: 14px;
+            background: var(--customer-surface);
+            color: var(--customer-ink);
+        }
+
+        .profile-avatar-picker summary {
+            padding: 6px 0;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .profile-avatar-options {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .profile-avatar-options button {
+            display: grid;
+            justify-items: center;
+            align-content: start;
+            gap: 4px;
+            padding: 6px 2px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            font-size: .73rem;
+            line-height: 1.3;
+            cursor: pointer;
+        }
+
+        .profile-avatar-options button:hover,
+        .profile-avatar-options button:focus-visible {
+            border-color: var(--customer-accent);
+            background: var(--customer-soft);
+        }
+
+        .profile-avatar-options img {
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
         .profile-theme-toggle {
             display: flex;
             align-items: center;

@@ -2,10 +2,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use Illuminate\Http\File;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
@@ -100,25 +102,41 @@ class ProfileController extends Controller
 
     public function updateAvatar(Request $request)
     {
-        $request->validate([
-            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        $validated = $request->validateWithBag('avatar', [
+            'avatar' => ['required_without:avatar_preset', 'prohibits:avatar_preset', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'avatar_preset' => ['nullable', 'string', Rule::in(array_keys(config('avatar-presets')))],
         ], [
-            'avatar.required' => 'Vui lòng chọn ảnh.',
+            'avatar.required_without' => 'Vui lòng chọn ảnh đại diện.',
+            'avatar.prohibits' => 'Vui lòng chọn một ảnh từ máy hoặc một ảnh có sẵn.',
             'avatar.image'    => 'File phải là ảnh.',
             'avatar.mimes'    => 'Chỉ chấp nhận jpg, jpeg, png, webp.',
             'avatar.max'      => 'Ảnh không được vượt quá 2MB.',
+            'avatar_preset.in' => 'Ảnh đại diện này không có trong bộ ảnh.',
         ]);
 
         $user = Auth::user();
+        $disk = Storage::disk('public');
+        $previousAvatar = $user->avatar_url;
+        $preset = $validated['avatar_preset'] ?? null;
+        $path = $preset
+            ? $disk->putFile('avatars', new File(public_path("images/avatar-presets/{$preset}.jpg")))
+            : $request->file('avatar')->store('avatars', 'public');
 
-        // Xóa avatar cũ nếu có
-        if ($user->avatar_url && Storage::disk('public')->exists($user->avatar_url)) {
-            Storage::disk('public')->delete($user->avatar_url);
+        if (!$path) {
+            return back()->withErrors(['avatar' => 'Không thể lưu ảnh đại diện. Vui lòng thử lại.'], 'avatar');
         }
 
-        $path = $request->file('avatar')->store('avatars', 'public');
-        $user->avatar_url = $path;
-        $user->save();
+        try {
+            $user->avatar_url = $path;
+            $user->saveOrFail();
+        } catch (\Throwable $error) {
+            $disk->delete($path);
+            throw $error;
+        }
+
+        if ($previousAvatar && str_starts_with($previousAvatar, 'avatars/')) {
+            $disk->delete($previousAvatar);
+        }
 
         return redirect()->route('profile.index')->with('success', 'Cập nhật ảnh đại diện thành công!');
     }
