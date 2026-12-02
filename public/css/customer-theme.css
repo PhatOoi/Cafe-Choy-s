@@ -33,6 +33,23 @@ html[data-customer-palette="doraemon"] {
     --palette-highlight: #ffd457;
 }
 
+html:is([data-customer-palette="hello-kitty"], [data-customer-palette="doraemon"])
+    :is(.menu-title, .profile-hero h1, .history-hero h1, .support-hero h1, .cart-page-wrap > h1, .customer-page-payment .page-header h1, .customer-page-order-review main h1)::before {
+    content: "";
+    display: block;
+    width: clamp(48px, 7vw, 68px);
+    aspect-ratio: 1;
+    margin: 0 auto 12px;
+    border: 2px solid var(--customer-line);
+    border-radius: 50%;
+    background: var(--customer-character) center / cover no-repeat;
+}
+
+html:is([data-customer-palette="hello-kitty"], [data-customer-palette="doraemon"])
+    .customer-page-order-review main h1::before {
+    margin-left: 0;
+}
+
 html[data-customer-theme="light"][data-customer-palette]:not([data-customer-palette="coffee"]) {
     --customer-bg: color-mix(in srgb, var(--palette-color) 11%, #fff);
     --customer-surface: color-mix(in srgb, var(--palette-color) 4%, #fff);
