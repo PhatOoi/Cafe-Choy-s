@@ -298,7 +298,7 @@
                                                             <span style="font-size:13px;font-weight:600;color:#5c3d2e;">Dùng điểm để giảm giá đơn này</span>
                                                         </label>
                                                         <div id="modal-points-applied" style="display:none;margin-top:10px;padding:8px 12px;background:#e8f8ee;border-radius:8px;font-size:13px;color:#1a7a40;font-weight:600;">
-                                                            ✅ Đã áp dụng: giảm <span id="modal-discount-amount">0</span>đ → Còn lại <span id="modal-final-total">0</span>đ
+                                                            ✅ Đã áp dụng: giảm <strong><span id="modal-discount-amount">0</span>đ</strong> → Còn lại <strong><span id="modal-final-total">0</span>đ</strong>
                                                         </div>
                                                     </div>
                                                     @endif
@@ -1501,6 +1501,12 @@
 </style>
 
 <style>
+    #modal-points-applied strong,
+    #modal-points-applied strong span {
+        color: #135331;
+        font-weight: 800;
+    }
+
     #billModal .modal-content {
         background: #fff;
         border-color: #ddd;
