@@ -1501,6 +1501,13 @@
 </style>
 
 <style>
+    #billModal .modal-content {
+        background: #fff;
+        border-color: #ddd;
+        color: #111;
+        color-scheme: light;
+    }
+
     /* Xóa background, border, shadow của phần thanh toán */
     .card {
         background: transparent !important;
