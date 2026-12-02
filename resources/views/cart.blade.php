@@ -356,7 +356,7 @@
                                                                         <div><b>Ngân hàng:</b> <span class="qr-bank-name">Vietcombank</span></div>
                                                                         <div><b>Thụ hưởng:</b> TRAN QUOC LONG</div>
                                                                         <div><b>Số tài khoản:</b> 1042131375</div>
-                                                                        <div><b>Điểm đã dùng:</b> <span class="checkout-points-used">0 điểm</span></div>
+                                                                        <div><b>Dùng điểm:</b> <span class="checkout-points-used">0đ</span></div>
                                                                         <div><b>Phụ thu ngày lễ:</b> <span class="checkout-holiday-fee">0đ</span></div>
                                                                         <div><b>Số tiền:</b> <span id="qr-amount">{{ number_format($qrAmount) }} đ</span></div>
                                                                         <div><b>Nội dung CK:</b> <span id="qr-note">{{ $qrNote }}</span></div>
@@ -429,8 +429,8 @@
                                                             <span id="bill-service-total" style="color:#111;">{{ number_format($total) }}</span>
                                                     </div>
                                                     <div class="d-flex justify-content-between" style="font-size:13px;color:#111;">
-                                                        <span>Điểm đã dùng</span>
-                                                        <strong class="checkout-points-used">0 điểm</strong>
+                                                        <span>Dùng điểm</span>
+                                                        <strong class="checkout-points-used">0đ</strong>
                                                     </div>
                                                     <div class="d-flex justify-content-between" style="font-size:13px;color:#111;">
                                                         <span>Phụ thu ngày lễ{{ $holidaySurchargePercent ? ' (+' . $holidaySurchargePercent . '%)' : '' }}</span>
@@ -806,8 +806,7 @@
                                             node.textContent = (surcharge ? '+' : '') + surcharge.toLocaleString('vi-VN') + 'đ';
                                         });
                                         document.querySelectorAll('.checkout-points-used').forEach(node => {
-                                            node.textContent = discount.toLocaleString('vi-VN') + ' điểm'
-                                                + (discount ? ' (−' + discount.toLocaleString('vi-VN') + 'đ)' : '');
+                                            node.textContent = (discount ? '−' : '') + discount.toLocaleString('vi-VN') + 'đ';
                                         });
                                         var serviceTotal = document.getElementById('bill-service-total');
                                         var grandTotal = document.getElementById('bill-grand-total');
