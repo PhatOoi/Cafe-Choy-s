@@ -313,9 +313,9 @@
                                     <i class="fas fa-star" style="font-size:28px;color:#c8773a;"></i>
                                 </div>
                                 <div>
-                                    <div style="font-size:13px;color:#8b7355;font-weight:600;margin-bottom:2px;">Điểm thành viên</div>
-                                    <div style="font-size:36px;font-weight:800;color:#c8773a;line-height:1;">{{ number_format($points, 0, ',', '.') }}</div>
-                                    <div style="font-size:12px;color:#aaa;margin-top:2px;">điểm</div>
+                                    <div class="loyalty-point-caption" style="font-size:13px;color:#8b7355;font-weight:600;margin-bottom:2px;">Điểm thành viên</div>
+                                    <div class="loyalty-point-value" style="font-size:36px;font-weight:800;color:#c8773a;line-height:1;">{{ number_format($points, 0, ',', '.') }}</div>
+                                    <div class="loyalty-point-caption" style="font-size:12px;color:#aaa;margin-top:2px;">điểm</div>
                                 </div>
                             </div>
 

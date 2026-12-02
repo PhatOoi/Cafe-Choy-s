@@ -55,7 +55,7 @@ html[data-customer-theme="light"][data-customer-palette]:not([data-customer-pale
     --customer-surface: color-mix(in srgb, var(--palette-color) 4%, #fff);
     --customer-soft: color-mix(in srgb, var(--palette-color) 19%, #fff);
     --customer-line: color-mix(in srgb, var(--palette-color) 35%, #fff);
-    --customer-accent: color-mix(in srgb, var(--palette-color) 72%, #151515);
+    --customer-accent: color-mix(in srgb, var(--palette-color) 64%, #151515);
     --customer-navbar: color-mix(in srgb, var(--palette-color) 28%, #fff);
     --customer-switch: var(--palette-highlight, color-mix(in srgb, var(--palette-color) 55%, #fff));
 }
@@ -223,6 +223,72 @@ html[data-customer-theme="light"] :is(#ftco-navbar, .coffee-footer) :is(.nav-lin
 html[data-customer-theme="light"] .customer-page-home .ftco-about .one-half {
     background-color: var(--customer-surface);
     color: var(--customer-muted);
+}
+
+/* Các bản màu sáng dùng chung màu chữ đủ đậm trên nền nhạt. */
+html[data-customer-theme="light"] :is(.support-contact-card h4, .faq-question, .support-chat-header-copy h3, .support-chat-login-box h3, .history-summary-card span, .customer-page-order-review legend) {
+    color: var(--customer-ink);
+}
+
+html[data-customer-theme="light"] :is(.support-chat-header-copy p, .support-chat-empty, .support-chat-time, .support-chat-image-hint, .support-chat-login-box p, .customer-page-payment .page-header p, .customer-page-payment .pay-method small) {
+    color: var(--customer-muted);
+}
+
+html[data-customer-theme="light"] :is(.support-chat-input-row input, .support-chat-input-row input:focus, .support-chat-row.staff .support-chat-bubble) {
+    background: var(--customer-surface);
+    border-color: var(--customer-line);
+    color: var(--customer-ink);
+}
+
+html[data-customer-theme="light"] :is(.support-chat-row.customer .support-chat-bubble, .support-chat-input-row button, .support-chat-login-btn, .support-chat-login-btn:hover) {
+    color: var(--customer-ink);
+}
+
+html[data-customer-theme="light"] :is(.faq-answer a, .contact-action, .customer-page-payment .copy-btn, .customer-page-payment .order-total span:last-child, .customer-page-payment .btn-back, .loyalty-point-value) {
+    color: var(--customer-accent) !important;
+}
+
+html[data-customer-theme="light"] .loyalty-point-caption {
+    color: var(--customer-muted) !important;
+}
+
+html[data-customer-theme="light"] :is(#points-discount-row, #modal-max-discount) {
+    color: #1c6538 !important;
+}
+
+html[data-customer-theme="light"] #cart-total {
+    color: #9a262d !important;
+}
+
+html[data-customer-theme="light"] .order-status:is(.status-confirmed, .status-ready, .status-delivered) {
+    background: #e5f4e9;
+    color: #205a36;
+}
+
+html[data-customer-theme="light"] .order-status:is(.status-pending, .status-processing, .status-delivering) {
+    background: #f9ecd0;
+    color: #704b10;
+}
+
+html[data-customer-theme="light"] .order-status:is(.status-cancelled, .status-failed) {
+    background: #f9e5e6;
+    color: #8c282e;
+}
+
+html[data-customer-theme="light"] .coffee-footer :is(.newsletter-content h3, .newsletter-content p, .footer-logo, .footer-links h4, .footer-contact h4, .social-links a) {
+    color: var(--customer-ink);
+    -webkit-text-fill-color: currentColor;
+}
+
+html[data-customer-theme="light"] .coffee-footer .newsletter-form input {
+    background: var(--customer-surface);
+    color: var(--customer-ink);
+    border-color: var(--customer-line);
+}
+
+html[data-customer-theme="light"] :is(.coffee-footer .newsletter-form input, .support-chat-input-row input, .customer-page-order-review textarea)::placeholder {
+    color: var(--customer-muted);
+    opacity: 1;
 }
 
 html[data-customer-theme="dark"] :is(.customer-page-login, [class^="customer-page-forgot-password"]) > .container,
