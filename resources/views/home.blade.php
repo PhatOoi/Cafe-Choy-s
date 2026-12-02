@@ -323,7 +323,7 @@
                             <div class="block-18 text-center">
                                 <div class="text">
                                     <div class="icon"><span class="flaticon-coffee-cup"></span></div>
-                                    <strong class="number" data-number="56">0</strong>
+                                    <strong class="number" data-number="1">1</strong>
                                     <span>Số Chi Nhánh Quán</span>
                                 </div>
                             </div>
