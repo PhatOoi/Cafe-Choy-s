@@ -394,10 +394,7 @@
                             @endforeach
                         </ul>
                         @if($review->share_feedback && filled($review->feedback))
-                            <details class="home-review-feedback">
-                                <summary>Xem góp ý</summary>
-                                <blockquote>{{ $review->feedback }}</blockquote>
-                            </details>
+                            <blockquote>{{ $review->feedback }}</blockquote>
                         @endif
                     </article>
                 @empty
@@ -429,8 +426,6 @@
         @media (prefers-reduced-motion: reduce) {
             .home-review-grid { transition: none; }
         }
-        .home-review-feedback { margin-top: 10px; }
-        .home-review-feedback summary { cursor: pointer; color: #f0c786; }
         .home-review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; }
         .home-review-card { padding: 18px; border: 1px solid #594538; border-radius: 14px; background: #281e18; overflow-wrap: anywhere; }
         .home-review-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #f0c786; font-weight: 700; }
