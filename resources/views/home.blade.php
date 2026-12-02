@@ -374,7 +374,7 @@
                     @endfor
                 </nav>
             </div>
-            <div class="home-review-grid">
+            <div class="home-review-grid" aria-live="polite">
                 @forelse($customerReviews as $review)
                     <article class="home-review-card">
                         <p class="home-review-rating">
@@ -422,7 +422,12 @@
         .home-review-filters, .home-review-pagination { display: flex; flex-wrap: wrap; gap: 8px; }
         .home-review-pagination { justify-content: center; margin-top: 20px; }
         .home-review-filters a, .home-review-pagination a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid #715644; border-radius: 8px; color: #fff4e8; }
-        .home-review-filters a[aria-current="true"], .home-review-filters a:hover, .home-review-pagination a:hover { background: #e0bb83; border-color: #e0bb83; color: #241910; }
+        .home-review-filters a[aria-current="true"], .home-review-filters a:hover, .home-review-pagination a:hover { background: #493427; border-color: #8e694b; color: #fff4e8; }
+        .home-review-grid { transition: opacity .16s ease; }
+        .home-reviews[aria-busy="true"] .home-review-grid { opacity: .72; }
+        @media (prefers-reduced-motion: reduce) {
+            .home-review-grid { transition: none; }
+        }
         .home-review-feedback { margin-top: 10px; }
         .home-review-feedback summary { cursor: pointer; color: #f0c786; }
         .home-review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; }
@@ -434,6 +439,47 @@
         .home-review-card ul { margin: 0; padding-left: 20px; }
         .home-review-card blockquote { margin: 12px 0 0; padding-left: 12px; border-left: 2px solid #c49b63; white-space: pre-wrap; }
     </style>
+    <script>
+        (() => {
+            const section = document.getElementById('home-reviews');
+            let latestRequest;
+
+            async function loadReviews(url, updateHistory) {
+                latestRequest?.abort();
+                const request = new AbortController();
+                latestRequest = request;
+                section.setAttribute('aria-busy', 'true');
+
+                try {
+                    const response = await fetch(url, { signal: request.signal });
+                    if (!response.ok) throw new Error('Không thể tải đánh giá');
+
+                    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                    const next = page.querySelector('#home-reviews > .container');
+                    if (!next) throw new Error('Không tìm thấy mục đánh giá');
+                    if (latestRequest !== request) return;
+
+                    const restoreFocus = section.contains(document.activeElement);
+                    section.firstElementChild.replaceWith(next);
+                    if (updateHistory) history.pushState({ homeReviewFilter: true }, '', url);
+                    if (restoreFocus) next.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
+                } catch (error) {
+                    if (!request.signal.aborted) window.location.assign(url);
+                } finally {
+                    if (latestRequest === request) section.removeAttribute('aria-busy');
+                }
+            }
+
+            section.addEventListener('click', event => {
+                const link = event.target.closest('.home-review-filters a, .home-review-pagination a');
+                if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                loadReviews(link.href, true);
+            });
+
+            window.addEventListener('popstate', () => loadReviews(window.location.href, false));
+        })();
+    </script>
 
     <section class="ftco-appointment">
         <div class="overlay"></div>
