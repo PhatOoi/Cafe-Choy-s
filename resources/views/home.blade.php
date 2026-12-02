@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi" data-fixed-customer-palette="coffee">
 
 <head>
     <title>Choy's Cafe</title>
