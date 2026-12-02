@@ -361,6 +361,45 @@
         </div>
     </section>
     {{-- gg map --}}
+    <section class="ftco-section home-reviews" aria-labelledby="home-review-title">
+        <div class="container">
+            <h2 id="home-review-title">Đánh giá của khách hàng</h2>
+            <div class="home-review-grid">
+                @forelse($customerReviews as $review)
+                    <article class="home-review-card">
+                        <p class="home-review-rating">
+                            <span aria-hidden="true">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                            <span>{{ $review->rating }}/5 sao</span>
+                        </p>
+                        @if($review->paid_at)
+                            <p>Thanh toán lúc <time datetime="{{ $review->paid_at->toIso8601String() }}">{{ $review->paid_at->format('H:i \n\g\à\y d/m/Y') }}</time></p>
+                        @endif
+                        <ul aria-label="Món đã đặt">
+                            @foreach($review->order->items as $item)
+                                <li>{{ $item->quantity }} × {{ $item->product?->name ?? 'Món đã ngừng bán' }}</li>
+                            @endforeach
+                        </ul>
+                        @if($review->share_feedback && filled($review->feedback))
+                            <blockquote>{{ $review->feedback }}</blockquote>
+                        @endif
+                    </article>
+                @empty
+                    <p>Chưa có đánh giá nào.</p>
+                @endforelse
+            </div>
+        </div>
+    </section>
+    <style>
+        .home-reviews { background: #1b1511; color: #ded0c4; }
+        .home-reviews h2 { color: #fff4e8; margin-bottom: 24px; }
+        .home-review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; }
+        .home-review-card { padding: 18px; border: 1px solid #594538; border-radius: 14px; background: #281e18; overflow-wrap: anywhere; }
+        .home-review-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #f0c786; font-weight: 700; }
+        .home-review-card p { margin-bottom: 8px; }
+        .home-review-card ul { margin: 0; padding-left: 20px; }
+        .home-review-card blockquote { margin: 12px 0 0; padding-left: 12px; border-left: 2px solid #c49b63; white-space: pre-wrap; }
+    </style>
+
     <section class="ftco-appointment">
         <div class="overlay"></div>
         <div class="container-wrap">

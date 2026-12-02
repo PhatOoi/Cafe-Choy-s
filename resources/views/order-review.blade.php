@@ -80,6 +80,10 @@
                 @error('feedback')
                     <p class="error" role="alert">{{ $message }}</p>
                 @enderror
+                <label>
+                    <input type="checkbox" name="share_feedback" value="1" @checked(old('share_feedback'))>
+                    Cho phép hiển thị góp ý của tôi ẩn danh trên Trang chủ.
+                </label>
                 <div class="actions">
                     <button class="action" type="submit">Gửi ngay</button>
                     <a class="action action-secondary" href="{{ route('orders.history') }}">Để sau</a>

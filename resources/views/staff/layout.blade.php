@@ -370,6 +370,9 @@
         </a>
 
         <div class="nav-section-label">Hỗ trợ</div>
+        <a href="{{ route('staff.reviews.index') }}" class="sidebar-link {{ request()->routeIs('staff.reviews.index') ? 'active' : '' }}">
+            <i class="fas fa-star"></i> Đánh giá khách hàng
+        </a>
         <a href="{{ route('staff.support') }}"
            class="sidebar-link {{ request()->routeIs('staff.support') ? 'active' : '' }}"
            style="position:relative;">

@@ -99,6 +99,7 @@ Route::middleware(['auth'])->group(function () {
 // ── STAFF ─────────────────────────────────────────────────────
 // Khu vực vận hành cho staff/admin: xử lý đơn, tạo đơn tại quán, doanh thu, nhắc việc.
 Route::prefix('staff')->name('staff.')->middleware(['auth','staff'])->group(function () {
+    Route::get('/reviews', [OrderReviewController::class, 'index'])->name('reviews.index');
     Route::get('/',        [StaffController::class, 'dashboard'])->name('dashboard');
     Route::get('/work-schedules', [StaffController::class, 'workSchedules'])->name('work-schedules.index');
     Route::post('/work-schedules', [StaffController::class, 'storeWorkSchedule'])->name('work-schedules.store');
@@ -135,6 +136,7 @@ Route::prefix('staff')->name('staff.')->middleware(['auth','staff'])->group(func
 // ── ADMIN ──────────────────────────────────────────────────────
 // Khu vực quản trị tổng thể: dashboard, sản phẩm, danh mục, user và báo cáo.
 Route::prefix('admin')->name('admin.')->middleware(['auth','admin'])->group(function () {
+    Route::get('/reviews', [OrderReviewController::class, 'index'])->name('reviews.index');
     Route::get('/',          fn() => redirect()->route('admin.dashboard'));
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/dashboard/top-products', [AdminController::class, 'topProductsJson'])->name('dashboard.top-products');

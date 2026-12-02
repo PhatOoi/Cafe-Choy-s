@@ -706,6 +706,9 @@
         </a>
 
         <div class="nav-label">Vận hành</div>
+        <a href="{{ route('admin.reviews.index') }}" class="sidebar-link {{ request()->routeIs('admin.reviews.index') ? 'active' : '' }}">
+            <i class="fas fa-star"></i> Đánh giá khách hàng
+        </a>
         <a href="{{ route('admin.orders') }}"
            class="sidebar-link {{ request()->routeIs('admin.orders*') ? 'active' : '' }}">
             <i class="fas fa-receipt"></i> Quản lý đơn hàng

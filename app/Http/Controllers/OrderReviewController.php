@@ -3,10 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\OrderReview;
 use Illuminate\Http\Request;
 
 class OrderReviewController extends Controller
 {
+    public function index(Request $request)
+    {
+        $layout = $request->routeIs('admin.reviews.index') ? 'admin.layout' : 'staff.layout';
+        $reviews = OrderReview::with(['order.user', 'order.items.product', 'order.payment'])
+            ->latest()->orderByDesc('id')->paginate(20);
+
+        return view('backoffice.order-reviews', compact('layout', 'reviews'));
+    }
+
     public function show(Request $request, string $id)
     {
         $order = $this->paidOrder($request, $id);
@@ -20,6 +30,7 @@ class OrderReviewController extends Controller
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'feedback' => ['nullable', 'string', 'max:2000'],
+            'share_feedback' => ['sometimes', 'boolean'],
         ], [
             'rating.required' => 'Vui lòng chọn số sao.',
             'rating.integer' => 'Vui lòng chọn từ 1 đến 5 sao.',

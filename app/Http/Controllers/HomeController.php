@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\OrderReview;
 use App\Models\User;
 
 // Controller hiển thị trang chủ
@@ -21,6 +22,11 @@ class HomeController extends Controller
             ->count('user_id');
         $staffCount = User::where('role_id', 2)->count();
 
-        return view('home', compact('happyCustomers', 'staffCount'));
+        $customerReviews = OrderReview::with(['order.items.product', 'order.payment'])
+            ->whereHas('order.payment', fn ($payment) => $payment->where('status', 'paid'))
+            ->whereHas('order', fn ($order) => $order->whereNotIn('status', ['cancelled', 'failed']))
+            ->latest()->orderByDesc('id')->limit(6)->get();
+
+        return view('home', compact('happyCustomers', 'staffCount', 'customerReviews'));
     }
 }
