@@ -62,7 +62,15 @@
                 <div style="display:flex;flex-direction:column;gap:8px;max-width:280px;margin-left:auto;">
                     <div style="display:flex;justify-content:space-between;font-size:13.5px;">
                         <span style="color:var(--text-muted);">Tạm tính</span>
-                        <span>{{ number_format($order->total_price, 0, ',', '.') }}đ</span>
+                        <span>{{ number_format($order->total_price - $order->holiday_surcharge, 0, ',', '.') }}đ</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:13.5px;">
+                        <span style="color:var(--text-muted);">Phụ thu ngày lễ</span>
+                        <span>{{ $order->holiday_surcharge > 0 ? '+' : '' }}{{ number_format($order->holiday_surcharge, 0, ',', '.') }}đ</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;font-size:13.5px;">
+                        <span style="color:var(--text-muted);">Điểm đã dùng</span>
+                        <span>{{ number_format($order->points_used, 0, ',', '.') }} điểm</span>
                     </div>
                     @if($order->discount_amount > 0)
                     <div style="display:flex;justify-content:space-between;font-size:13.5px;">

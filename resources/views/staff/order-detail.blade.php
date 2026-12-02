@@ -210,13 +210,21 @@
                 <div class="price-summary" style="margin-top:12px;border-top:2px solid #f0f2f5;padding-top:12px;">
                     <div class="price-row">
                         <span>Tạm tính</span>
-                        <span>{{ number_format($order->total_price, 0, ',', '.') }}đ</span>
+                        <span>{{ number_format($order->total_price - $order->holiday_surcharge, 0, ',', '.') }}đ</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Phụ thu ngày lễ</span>
+                        <span>{{ $order->holiday_surcharge > 0 ? '+' : '' }}{{ number_format($order->holiday_surcharge, 0, ',', '.') }}đ</span>
+                    </div>
+                    <div class="price-row" style="color:#27ae60;">
+                        <span>Điểm đã dùng</span>
+                        <span>{{ number_format($order->points_used, 0, ',', '.') }} điểm</span>
                     </div>
                     @if($order->discount_amount > 0)
-                    <div class="price-row" style="color:#27ae60;">
-                        <span>Giảm giá</span>
-                        <span>-{{ number_format($order->discount_amount, 0, ',', '.') }}đ</span>
-                    </div>
+                        <div class="price-row" style="color:#27ae60;">
+                            <span>Giảm giá</span>
+                            <span>-{{ number_format($order->discount_amount, 0, ',', '.') }}đ</span>
+                        </div>
                     @endif
                     <div class="price-row total">
                         <span>Tổng thanh toán</span>

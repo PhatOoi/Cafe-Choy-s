@@ -37,6 +37,7 @@
         window.initialCartState = @json($cart);
         window.initialCartTotal = {{ json_encode($initialCartTotal) }};
         window.nextOrderNumber = {{ json_encode($nextOrderNumber ?? 1) }};
+        const holidaySurchargePercent = @json($holidaySurchargePercent);
     </script>
 	 <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
         <div class="container">
@@ -259,6 +260,7 @@
 								<div class="card">
 									<div class="card-body">
                                            <h5 class="card-title">Tổng Cộng</h5>
+                                           <div>Phụ thu ngày lễ{{ $holidaySurchargePercent ? ' (+' . $holidaySurchargePercent . '%)' : '' }} <strong class="checkout-holiday-fee">0đ</strong></div>
                                            <h3 class="text-danger" id="cart-total">{{ number_format($total) }} đ</h3>
                                            @auth
                                            @if($userPoints > 0)
@@ -278,6 +280,10 @@
                                                     </button>
                                                 </div>
                                                 <div class="modal-body">
+                                                    <div class="d-flex justify-content-between mb-2">
+                                                        <span>Phụ thu ngày lễ{{ $holidaySurchargePercent ? ' (+' . $holidaySurchargePercent . '%)' : '' }}</span>
+                                                        <strong class="checkout-holiday-fee">0đ</strong>
+                                                    </div>
                                                     @auth
                                                     @if($userPoints > 0)
                                                     {{-- Xác nhận dùng điểm --}}
@@ -350,6 +356,8 @@
                                                                         <div><b>Ngân hàng:</b> <span class="qr-bank-name">Vietcombank</span></div>
                                                                         <div><b>Thụ hưởng:</b> TRAN QUOC LONG</div>
                                                                         <div><b>Số tài khoản:</b> 1042131375</div>
+                                                                        <div><b>Điểm đã dùng:</b> <span class="checkout-points-used">0 điểm</span></div>
+                                                                        <div><b>Phụ thu ngày lễ:</b> <span class="checkout-holiday-fee">0đ</span></div>
                                                                         <div><b>Số tiền:</b> <span id="qr-amount">{{ number_format($qrAmount) }} đ</span></div>
                                                                         <div><b>Nội dung CK:</b> <span id="qr-note">{{ $qrNote }}</span></div>
                                                                     </div>
@@ -420,6 +428,14 @@
                                                         <span style="color:#111;">Tổng dịch vụ</span>
                                                             <span id="bill-service-total" style="color:#111;">{{ number_format($total) }}</span>
                                                     </div>
+                                                    <div class="d-flex justify-content-between" style="font-size:13px;color:#111;">
+                                                        <span>Điểm đã dùng</span>
+                                                        <strong class="checkout-points-used">0 điểm</strong>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between" style="font-size:13px;color:#111;">
+                                                        <span>Phụ thu ngày lễ{{ $holidaySurchargePercent ? ' (+' . $holidaySurchargePercent . '%)' : '' }}</span>
+                                                        <strong class="checkout-holiday-fee">0đ</strong>
+                                                    </div>
                                                     <div class="d-flex justify-content-between align-items-center mt-1 mb-1" style="font-size:16px;font-weight:bold;color:#111;">
                                                         <span style="color:#111;">Thanh toán</span>
                                                             <span id="bill-grand-total" style="font-size:20px;color:#111;">{{ number_format($total) }}</span>
@@ -449,9 +465,13 @@
                                     <script>                                    var userLoyaltyPoints = {{ $userPoints ?? 0 }};
                                     var usePoints = false;
 
-                                    // Đủ điểm mới áp dụng mức giảm 10%.
+                                    function holidaySurcharge(base) {
+                                        return Math.round(base * holidaySurchargePercent / 100);
+                                    }
+
+                                    // Đủ điểm mới áp dụng mức giảm 10% trên tổng trước khi trừ điểm.
                                     function calcMaxDiscount(base) {
-                                        const required = Math.floor(Math.max(0, base) / 10);
+                                        const required = Math.floor(Math.max(0, base + holidaySurcharge(base)) / 10);
                                         return userLoyaltyPoints >= required ? required : 0;
                                     }
 
@@ -483,7 +503,7 @@
                                         usePoints = checked;
                                         var base = window.currentCartTotal || 0;
                                         var discount = checked ? calcMaxDiscount(base) : 0;
-                                        var finalTotal = Math.max(0, base - discount);
+                                        var finalTotal = Math.max(0, base + holidaySurcharge(base) - discount);
                                         // Hiển thị dòng xác nhận trong modal
                                         var applied = document.getElementById('modal-points-applied');
                                         var discountAmtEl = document.getElementById('modal-discount-amount');
@@ -503,7 +523,7 @@
 
                                     function getEffectiveTotal() {
                                         var base = window.currentCartTotal || 0;
-                                        return usePoints ? Math.max(0, base - calcMaxDiscount(base)) : base;
+                                        return Math.max(0, base + holidaySurcharge(base) - (usePoints ? calcMaxDiscount(base) : 0));
                                     }
 
                                     function syncCartCount(cartCount) {
@@ -780,7 +800,15 @@
                                     function syncPaymentSummary(cart, total) {
                                         var resolvedBase = typeof total === 'number' ? total : calculateCartTotalFromState(cart);
                                         var discount = usePoints ? calcMaxDiscount(resolvedBase) : 0;
-                                        var resolvedTotal = Math.max(0, resolvedBase - discount);
+                                        var surcharge = holidaySurcharge(resolvedBase);
+                                        var resolvedTotal = Math.max(0, resolvedBase + surcharge - discount);
+                                        document.querySelectorAll('.checkout-holiday-fee').forEach(node => {
+                                            node.textContent = (surcharge ? '+' : '') + surcharge.toLocaleString('vi-VN') + 'đ';
+                                        });
+                                        document.querySelectorAll('.checkout-points-used').forEach(node => {
+                                            node.textContent = discount.toLocaleString('vi-VN') + ' điểm'
+                                                + (discount ? ' (−' + discount.toLocaleString('vi-VN') + 'đ)' : '');
+                                        });
                                         var serviceTotal = document.getElementById('bill-service-total');
                                         var grandTotal = document.getElementById('bill-grand-total');
                                         var cartTotal = document.getElementById('cart-total');
@@ -793,7 +821,7 @@
                                         syncBillItems(cart);
 
                                         if (serviceTotal) {
-                                            serviceTotal.textContent = formatMoney(resolvedTotal, false);
+                                            serviceTotal.textContent = formatMoney(resolvedBase, true);
                                         }
 
                                         if (grandTotal) {
@@ -1022,7 +1050,8 @@
                                             },
                                             body: JSON.stringify({
                                                 qr_note: (document.getElementById('qr-note') || {}).textContent || '',
-                                                use_points: usePoints
+                                                use_points: usePoints,
+                                                expected_total: Math.round(getEffectiveTotal())
                                             })
                                         })
                                         .then(function(res) {
@@ -1067,7 +1096,7 @@
                                                 'Content-Type': 'application/json',
                                                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                                             },
-                                            body: JSON.stringify({ use_points: usePoints })
+                                            body: JSON.stringify({ use_points: usePoints, expected_total: Math.round(getEffectiveTotal()) })
                                         })
                                         .then(function(res) {
                                             return res.json();

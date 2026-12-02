@@ -15,6 +15,7 @@ use App\Support\DailyRevenueSnapshotService;
 use App\Support\DailyMenuOffers;
 use App\Support\BreakfastCombos;
 use App\Support\LoyaltyPoints;
+use App\Support\HolidaySurcharge;
 
 // Controller xử lý toàn bộ nghiệp vụ giỏ hàng và checkout của khách.
 class CartController extends Controller
@@ -484,7 +485,9 @@ class CartController extends Controller
         $userPoints = auth()->check() ? (int) auth()->user()->loyalty_points : 0;
         $nextOrderNumber = ((int) Order::max('id')) + 1;
 
-        return view('cart', compact('cart', 'cartCount', 'total', 'userPoints', 'nextOrderNumber'));
+        $holidaySurchargePercent = HolidaySurcharge::percentToday();
+
+        return view('cart', compact('cart', 'cartCount', 'total', 'userPoints', 'nextOrderNumber', 'holidaySurchargePercent'));
     }
 
     // Xóa một item khỏi cart theo key biến thể.
@@ -620,7 +623,9 @@ class CartController extends Controller
 
         return DB::transaction(function () use ($request, $cart) {
             $user = auth()->user()->newQuery()->lockForUpdate()->findOrFail(auth()->id());
-            $baseTotal = $this->calculateCartTotal($cart);
+            $subtotal = $this->calculateCartTotal($cart);
+            $holidaySurcharge = HolidaySurcharge::amount($subtotal);
+            $baseTotal = $subtotal + $holidaySurcharge;
             $usePoints = $request->boolean('use_points');
             $pointsUsed = $usePoints ? LoyaltyPoints::discount($baseTotal, (int) $user->loyalty_points) : 0;
             if ($usePoints && $pointsUsed === 0) {
@@ -628,11 +633,15 @@ class CartController extends Controller
             }
             $pointsEarned = LoyaltyPoints::earned($baseTotal);
             $finalTotal = max(0, $baseTotal - $pointsUsed);
+            if ($request->has('expected_total') && $request->integer('expected_total') !== (int) round($finalTotal)) {
+                return response()->json(['success' => false, 'message' => 'Số tiền đã thay đổi. Vui lòng tải lại giỏ hàng để kiểm tra.'], 422);
+            }
 
             // Đơn tiền mặt được xem là đã xác nhận và đã thanh toán ngay.
             $order = $this->createOrderFromCart($cart, $baseTotal, [
                 'status' => 'confirmed',
                 'discount_amount' => $pointsUsed,
+                'holiday_surcharge' => $holidaySurcharge,
                 'points_used' => $pointsUsed,
                 'points_earned' => $pointsEarned,
                 'final_price' => $finalTotal,
@@ -709,7 +718,9 @@ class CartController extends Controller
         }
 
         return DB::transaction(function () use ($request, $cart) {
-            $baseTotal = $this->calculateCartTotal($cart);
+            $subtotal = $this->calculateCartTotal($cart);
+            $holidaySurcharge = HolidaySurcharge::amount($subtotal);
+            $baseTotal = $subtotal + $holidaySurcharge;
             $qrNote = trim((string) $request->input('qr_note', ''));
             $usePoints = $request->boolean('use_points');
             $user = auth()->user()->newQuery()->lockForUpdate()->findOrFail(auth()->id());
@@ -718,11 +729,15 @@ class CartController extends Controller
                 return response()->json(['success' => false, 'message' => 'Bạn chưa đủ điểm để giảm 10% giá trị đơn hàng.'], 422);
             }
             $finalTotal = max(0, $baseTotal - $pointsUsed);
+            if ($request->has('expected_total') && $request->integer('expected_total') !== (int) round($finalTotal)) {
+                return response()->json(['success' => false, 'message' => 'Số tiền đã thay đổi. Nếu bạn đã chuyển khoản, vui lòng liên hệ nhân viên để đối chiếu.'], 422);
+            }
 
             // Đơn QR ban đầu chỉ ở trạng thái pending cho tới khi staff đối chiếu payment thành công.
             $order = $this->createOrderFromCart($cart, $baseTotal, [
                 'status' => 'pending',
                 'discount_amount' => $pointsUsed,
+                'holiday_surcharge' => $holidaySurcharge,
                 'points_used' => $pointsUsed,
                 'final_price' => $finalTotal,
                 'note' => $qrNote !== ''

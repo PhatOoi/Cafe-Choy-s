@@ -24,6 +24,7 @@ class Order extends Model
         'voucher_id',
         'status',
         'total_price',
+        'holiday_surcharge',
         'discount_amount',
         'points_used',
         'points_earned',
