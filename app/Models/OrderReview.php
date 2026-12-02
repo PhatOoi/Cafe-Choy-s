@@ -7,9 +7,9 @@ use Illuminate\Support\Carbon;
 
 class OrderReview extends Model
 {
-    protected $fillable = ['rating', 'feedback', 'share_feedback'];
+    protected $fillable = ['rating', 'feedback', 'share_feedback', 'share_name'];
 
-    protected $casts = ['share_feedback' => 'boolean'];
+    protected $casts = ['share_feedback' => 'boolean', 'share_name' => 'boolean'];
 
     public function order()
     {

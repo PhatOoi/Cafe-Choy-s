@@ -82,7 +82,11 @@
                 @enderror
                 <label>
                     <input type="checkbox" name="share_feedback" value="1" @checked(old('share_feedback'))>
-                    Cho phép hiển thị góp ý của tôi ẩn danh trên Trang chủ.
+                    Cho phép hiển thị góp ý của tôi trên Trang chủ.
+                </label>
+                <label style="display: block; margin-top: 8px;">
+                    <input type="checkbox" name="share_name" value="1" @checked(old('share_name'))>
+                    Hiển thị tên hồ sơ của tôi cùng đánh giá trên Trang chủ.
                 </label>
                 <div class="actions">
                     <button class="action" type="submit">Gửi ngay</button>

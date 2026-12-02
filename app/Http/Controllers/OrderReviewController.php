@@ -31,6 +31,7 @@ class OrderReviewController extends Controller
             'rating' => ['required', 'integer', 'between:1,5'],
             'feedback' => ['nullable', 'string', 'max:2000'],
             'share_feedback' => ['sometimes', 'boolean'],
+            'share_name' => ['sometimes', 'boolean'],
         ], [
             'rating.required' => 'Vui lòng chọn số sao.',
             'rating.integer' => 'Vui lòng chọn từ 1 đến 5 sao.',

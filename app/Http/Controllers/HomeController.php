@@ -26,7 +26,7 @@ class HomeController extends Controller
         $selectedStars = $request->integer('review_stars');
         $selectedStars = $selectedStars >= 1 && $selectedStars <= 5 ? $selectedStars : 0;
 
-        $customerReviews = OrderReview::with(['order.items.product', 'order.payment'])
+        $customerReviews = OrderReview::with(['order.items.product', 'order.payment', 'order.user:id,name'])
             ->whereHas('order.payment', fn ($payment) => $payment->where('status', 'paid'))
             ->whereHas('order', fn ($order) => $order->whereNotIn('status', ['cancelled', 'failed']))
             ->when($selectedStars, fn ($query) => $query->where('rating', $selectedStars))
