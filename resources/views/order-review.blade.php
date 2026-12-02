@@ -75,12 +75,11 @@
                         <p class="error" role="alert">{{ $message }}</p>
                     @enderror
                 </fieldset>
-                <label for="feedback">Đóng góp ý kiến (không bắt buộc)</label>
+                <label for="feedback">Góp ý công khai (không bắt buộc)</label>
                 <textarea id="feedback" name="feedback" maxlength="2000" rows="4">{{ old('feedback') }}</textarea>
                 @error('feedback')
                     <p class="error" role="alert">{{ $message }}</p>
                 @enderror
-                <small>Góp ý sẽ hiển thị cùng đánh giá trên Trang chủ.</small>
                 <label style="display: block; margin-top: 8px;">
                     <input type="hidden" name="anonymous" value="0">
                     <input type="checkbox" name="anonymous" value="1" @checked(old('anonymous'))>
