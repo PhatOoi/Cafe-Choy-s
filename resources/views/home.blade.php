@@ -361,9 +361,19 @@
         </div>
     </section>
     {{-- gg map --}}
-    <section class="ftco-section home-reviews" aria-labelledby="home-review-title">
+    <section id="home-reviews" class="ftco-section home-reviews" aria-labelledby="home-review-title">
         <div class="container">
-            <h2 id="home-review-title">Đánh giá của khách hàng</h2>
+            <div class="home-review-toolbar">
+                <h2 id="home-review-title">Đánh giá của khách hàng</h2>
+                <nav class="home-review-filters" aria-label="Lọc đánh giá theo số sao">
+                    <a href="{{ url('/') }}#home-reviews" @if(!$selectedStars) aria-current="true" @endif>Tất cả</a>
+                    @for($stars = 5; $stars >= 1; $stars--)
+                        <a href="{{ url('/') }}?review_stars={{ $stars }}#home-reviews" @if($selectedStars === $stars) aria-current="true" @endif>
+                            {{ $stars }} sao
+                        </a>
+                    @endfor
+                </nav>
+            </div>
             <div class="home-review-grid">
                 @forelse($customerReviews as $review)
                     <article class="home-review-card">
@@ -383,18 +393,38 @@
                             @endforeach
                         </ul>
                         @if($review->share_feedback && filled($review->feedback))
-                            <blockquote>{{ $review->feedback }}</blockquote>
+                            <details class="home-review-feedback">
+                                <summary>Xem góp ý</summary>
+                                <blockquote>{{ $review->feedback }}</blockquote>
+                            </details>
                         @endif
                     </article>
                 @empty
-                    <p>Chưa có đánh giá nào.</p>
+                    <p>{{ $selectedStars ? "Chưa có đánh giá {$selectedStars} sao." : 'Chưa có đánh giá nào.' }}</p>
                 @endforelse
             </div>
+            @if($customerReviews->hasPages())
+                <nav class="home-review-pagination" aria-label="Các trang đánh giá">
+                    @if($customerReviews->previousPageUrl())
+                        <a href="{{ $customerReviews->previousPageUrl() }}">Trang trước</a>
+                    @endif
+                    @if($customerReviews->nextPageUrl())
+                        <a href="{{ $customerReviews->nextPageUrl() }}">Xem thêm</a>
+                    @endif
+                </nav>
+            @endif
         </div>
     </section>
     <style>
-        .home-reviews { background: #1b1511; color: #ded0c4; }
-        .home-reviews h2 { color: #fff4e8; margin-bottom: 24px; }
+        .home-reviews { background: #1b1511; color: #ded0c4; scroll-margin-top: 110px; }
+        .home-reviews h2 { color: #fff4e8; margin: 0; }
+        .home-review-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+        .home-review-filters, .home-review-pagination { display: flex; flex-wrap: wrap; gap: 8px; }
+        .home-review-pagination { justify-content: center; margin-top: 20px; }
+        .home-review-filters a, .home-review-pagination a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid #715644; border-radius: 8px; color: #fff4e8; }
+        .home-review-filters a[aria-current="true"], .home-review-filters a:hover, .home-review-pagination a:hover { background: #e0bb83; border-color: #e0bb83; color: #241910; }
+        .home-review-feedback { margin-top: 10px; }
+        .home-review-feedback summary { cursor: pointer; color: #f0c786; }
         .home-review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; }
         .home-review-card { padding: 18px; border: 1px solid #594538; border-radius: 14px; background: #281e18; overflow-wrap: anywhere; }
         .home-review-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #f0c786; font-weight: 700; }
