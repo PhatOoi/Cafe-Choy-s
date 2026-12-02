@@ -80,10 +80,7 @@
                 @error('feedback')
                     <p class="error" role="alert">{{ $message }}</p>
                 @enderror
-                <label>
-                    <input type="checkbox" name="share_feedback" value="1" @checked(old('share_feedback'))>
-                    Cho phép hiển thị góp ý của tôi trên Trang chủ.
-                </label>
+                <small>Góp ý sẽ hiển thị cùng đánh giá trên Trang chủ.</small>
                 <label style="display: block; margin-top: 8px;">
                     <input type="hidden" name="anonymous" value="0">
                     <input type="checkbox" name="anonymous" value="1" @checked(old('anonymous'))>

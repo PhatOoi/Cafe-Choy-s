@@ -30,7 +30,6 @@ class OrderReviewController extends Controller
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'feedback' => ['nullable', 'string', 'max:2000'],
-            'share_feedback' => ['sometimes', 'boolean'],
             'anonymous' => ['required', 'boolean'],
         ], [
             'rating.required' => 'Vui lòng chọn số sao.',
@@ -39,6 +38,7 @@ class OrderReviewController extends Controller
             'feedback.max' => 'Góp ý không được dài quá 2.000 ký tự.',
         ]);
 
+        $data['share_feedback'] = true;
         $data['share_name'] = !(bool) $data['anonymous'];
         unset($data['anonymous']);
 
