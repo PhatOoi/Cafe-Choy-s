@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="UTF-8">
@@ -12,7 +12,8 @@
             align-items: center;
             justify-content: center;
             background-color: #ececec;
-            height: 100vh;
+            height: auto;
+            min-height: 100vh;
             padding: 20px;
             background: url('images/backgrlogin.jpg') no-repeat center center/cover;
         }
@@ -22,7 +23,7 @@
 <body>
 
     <!-- BẮT BUỘC PHẢI CÓ -->
-    <input type="checkbox" id="toggle" {{ ($errors->any() && old('username')) ? 'checked' : '' }}>
+    <input type="checkbox" id="toggle" {{ $errors->registration->any() ? 'checked' : '' }}>
     <div class="container">
         <div class="left">
 
@@ -30,14 +31,20 @@
             <form class="login-form" method="POST" action="/login" autocomplete="off">
                 @csrf
                 <h2>Đăng nhập</h2>
+                @if (session('register_success'))
+                    <div class="auth-alert auth-alert-success">{{ session('register_success') }}</div>
+                @endif
+                @foreach ($errors->getBag('default')->all() as $error)
+                    <div class="auth-alert auth-alert-error">{{ $error }}</div>
+                @endforeach
                 <div class="input-box">
-                    <label>Email</label>
-                    <input type="email" name="email" placeholder="Nhập email của bạn" required autocomplete="off">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" name="email" placeholder="Nhập email của bạn" required autocomplete="username" value="{{ old('email') }}">
                 </div>
                 <div class="input-box">
                     <label>Mật khẩu</label>
                     <div style="position:relative;">
-                        <input type="password" name="password" id="login-password" placeholder="Nhập mật khẩu của bạn" required autocomplete="new-password" style="width:100%; padding-right:36px;">
+                        <input type="password" name="password" id="login-password" placeholder="Nhập mật khẩu của bạn" required autocomplete="current-password" style="width:100%; padding-right:36px;">
                         <span id="toggle-login-password" style="position:absolute; right:16px; top:0; height:100%; display:flex; align-items:center; cursor:pointer;">
                             <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                         </span>
@@ -63,19 +70,16 @@
             <form class="register-form" method="POST" action="/register" autocomplete="off">
                 @csrf
                 <h1>Tạo tài khoản</h1>
-                @if ($errors->has('register_error'))
-                    <div class="auth-alert auth-alert-error">{{ $errors->first('register_error') }}</div>
-                @endif
-                @if ($errors->any())
+                @if ($errors->registration->any())
                     <div class="auth-error-list">
-                        @foreach ($errors->all() as $error)
+                        @foreach ($errors->registration->all() as $error)
                             <div>{{ $error }}</div>
                         @endforeach
                     </div>
                 @endif
                 <div class="input-box">
                     <label>Họ và tên</label>
-                    <input type="text" name="username" placeholder="Nhập họ và tên của bạn" required autocomplete="off" value="{{ old('username') }}">
+                    <input type="text" name="name" placeholder="Nhập họ và tên của bạn" required autocomplete="name" value="{{ old('name') }}">
                 </div>
                 <div class="input-box">
                     <label>Email</label>
@@ -99,15 +103,6 @@
                 </div>
                 <button class="btn" type="submit">Tạo tài khoản</button>
                 <button class="btn" type="button" style="margin-top:10px; background:#222; color:#fff;" onclick="document.getElementById('toggle').checked=false;">Quay lại trang đăng nhập</button>
-                @if (session('register_success'))
-                    <div id="register-success-message" class="auth-alert auth-alert-success">{{ session('register_success') }}</div>
-                    <script>
-                        // Nếu đang ở form đăng ký, tự động chuyển sang form đăng nhập và reload để hiển thị thông báo
-                        if (document.getElementById('toggle') && document.getElementById('toggle').checked) {
-                            document.getElementById('toggle').checked = false;
-                        }
-                    </script>
-                @endif
             </form>
 
         </div>

@@ -368,12 +368,12 @@ new Chart(ctx, {
         scales: {
             x: {
                 grid: { display: false },
-                ticks: { font: { family: 'Poppins', size: 11 }, color: '#9ca3af' }
+                ticks: { font: { family: 'Segoe UI', size: 11 }, color: '#9ca3af' }
             },
             y: {
                 grid: { color: '#f3f4f8', drawBorder: false },
                 ticks: {
-                    font: { family: 'Poppins', size: 11 },
+                    font: { family: 'Segoe UI', size: 11 },
                     color: '#9ca3af',
                     callback: v => (v/1000).toFixed(0) + 'K'
                 }

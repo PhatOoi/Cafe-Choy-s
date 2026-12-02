@@ -138,43 +138,6 @@ class StaffController extends Controller
         return view('staff.orders', compact('orders', 'statusCounts'));
     }
 
-    public function orderReminderStatuses(Request $request)
-    {
-        // Endpoint polling để frontend biết trạng thái mới nhất của các đơn đang theo dõi nhắc việc.
-        $ids = collect($request->input('ids', []))
-            ->map(fn ($id) => (int) $id)
-            ->filter(fn ($id) => $id > 0)
-            ->unique()
-            ->values();
-
-        if ($ids->isEmpty()) {
-            return response()->json(['orders' => []]);
-        }
-
-        $orders = Order::query()
-            ->whereIn('id', $ids)
-            ->get(['id', 'status'])
-            ->mapWithKeys(fn ($order) => [
-                (string) $order->id => [
-                    'status' => $order->status,
-                ],
-            ]);
-
-        return response()->json(['orders' => $orders]);
-    }
-
-    public function confirmedOrderReminderIds()
-    {
-        // Trả về tất cả id đơn còn bước xử lý tiếp theo để đồng bộ nhắc việc giữa các tab.
-        $ids = Order::query()
-            ->whereIn('status', ['pending', 'confirmed', 'processing', 'ready'])
-            ->pluck('id')
-            ->map(fn ($id) => (int) $id)
-            ->values();
-
-        return response()->json(['ids' => $ids]);
-    }
-
     public function dailyRevenueReport()
     {
         // Trang doanh thu ngày dùng chung data provider với trang doanh thu tháng.
@@ -291,17 +254,7 @@ class StaffController extends Controller
             $this->syncDailyRevenueSnapshots();
         }
 
-        $response = back()->with('success', 'Cập nhật trạng thái thành công!');
-
-        if (in_array($nextStatus, ['confirmed', 'processing', 'ready'], true)) {
-            return $response->with('start_order_reminder_id', $order->id);
-        }
-
-        if (in_array($nextStatus, ['delivered', 'cancelled', 'failed'], true)) {
-            return $response->with('clear_order_reminder_id', $order->id);
-        }
-
-        return $response;
+        return back()->with('success', 'Cập nhật trạng thái thành công!');
     }
 
     public function confirmPayment($id)
@@ -350,8 +303,7 @@ class StaffController extends Controller
         $this->syncDailyRevenueSnapshots();
 
         return back()
-            ->with('success', 'Đã xác nhận khách hàng chuyển khoản thành công. Đơn hàng đang ở bước đã xác nhận.')
-            ->with('start_order_reminder_id', $order->id);
+            ->with('success', 'Đã xác nhận khách hàng chuyển khoản thành công. Đơn hàng đang ở bước đã xác nhận.');
     }
 
     // ─── Tạo đơn tại quán ────────────────────────────────────────────────────
@@ -539,14 +491,8 @@ class StaffController extends Controller
                 $successMsg .= ' — ' . $customerUser->name . ': ' . implode(', ', $parts) . '.';
             }
 
-            $response = redirect()->route('staff.order.detail', $order->id)
+            return redirect()->route('staff.order.detail', $order->id)
                 ->with('success', $successMsg);
-
-            if ($initialStatus === 'confirmed') {
-                $response->with('start_order_reminder_id', $order->id);
-            }
-
-            return $response;
 
         } catch (\Exception $e) {
             DB::rollBack();

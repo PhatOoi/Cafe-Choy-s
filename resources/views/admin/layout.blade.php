@@ -6,7 +6,6 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Quản trị') — Choy's Cafe Admin</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/bootstrap.min.css') }}">
 
@@ -30,7 +29,7 @@
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             background: var(--bg);
             display: flex;
             min-height: 100vh;
@@ -251,7 +250,7 @@
             font-size: 13px;
             color: var(--text-muted);
             cursor: pointer;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             transition: all .16s;
         }
         .btn-logout-topbar:hover { background: #fff0f0; border-color: #fca5a5; color: #dc2626; }
@@ -414,7 +413,7 @@
             align-items: center;
             gap: 7px;
             transition: all .18s;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Segoe UI', sans-serif;
         }
         .btn-primary-admin:hover {
             box-shadow: 0 4px 14px rgba(212,129,58,.4);
@@ -437,7 +436,7 @@
             align-items: center;
             gap: 7px;
             transition: all .18s;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Segoe UI', sans-serif;
         }
         .btn-outline-admin:hover { background: var(--primary); color: #fff; text-decoration: none; }
 
@@ -461,7 +460,7 @@
             align-items: center;
             gap: 5px;
             transition: all .16s;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Segoe UI', sans-serif;
         }
         .btn-danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
 
@@ -478,7 +477,7 @@
             align-items: center;
             gap: 5px;
             transition: all .16s;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             text-decoration: none;
         }
         .btn-warning:hover { background: #d97706; color: #fff; border-color: #d97706; text-decoration: none; }
@@ -496,7 +495,7 @@
             align-items: center;
             gap: 5px;
             transition: all .16s;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             text-decoration: none;
         }
         .btn-edit:hover { background: #2563eb; color: #fff; border-color: #2563eb; text-decoration: none; }
@@ -526,7 +525,7 @@
             border-radius: 10px;
             padding: 9px 14px;
             font-size: 13.5px;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             transition: border-color .16s, box-shadow .16s;
             width: 100%;
         }

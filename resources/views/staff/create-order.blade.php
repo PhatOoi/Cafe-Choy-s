@@ -145,7 +145,7 @@
         border: 1px solid #e0e4ee;
         border-radius: 8px;
         font-size: 14px;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
         margin-bottom: 12px;
         outline: none;
         background: #f8f9fc;
@@ -194,7 +194,7 @@
         font-size: 15px;
         font-weight: 600;
         cursor: pointer;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
         transition: background .18s;
         display: flex;
         align-items: center;
@@ -216,7 +216,7 @@
         border: 1px solid #e0e4ee;
         border-radius: 8px;
         font-size: 13px;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
         width: 100%;
         margin-bottom: 14px;
         outline: none;
@@ -230,7 +230,7 @@
         border: 1px solid #e0e4ee;
         border-radius: 8px;
         font-size: 13px;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
         resize: none;
         outline: none;
         background: #f8f9fc;
@@ -408,7 +408,7 @@
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
     }
     .btn-option-secondary {
         background: #eef1f7;
@@ -521,7 +521,7 @@
         color: #16a34a;
     }
     .staff-bank-line code {
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
         font-size: 15px;
         font-weight: 700;
         color: #374151;
@@ -553,7 +553,7 @@
         font-size: 14px;
         font-weight: 700;
         cursor: pointer;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
     }
     .staff-qr-btn {
         background: #28a745;

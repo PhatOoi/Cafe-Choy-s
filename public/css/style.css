@@ -7913,7 +7913,7 @@ a.text-dark:hover, a.text-dark:focus {
     border: 1px solid #dee2e6 !important; } }
 
 body {
-  font-family: "Poppins", Arial, sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   background: #151111;
   font-size: 15px;
   line-height: 1.8;
@@ -7945,7 +7945,7 @@ h1, h2, h3, h4, h5,
   line-height: 1.4;
   color: #fff;
   font-weight: 400;
-  font-family: "Josefin Sans", Arial, sans-serif; }
+  font-family: "Segoe UI", Arial, sans-serif; }
 
 .text-primary {
   color: #c49b63 !important; }
@@ -7965,7 +7965,7 @@ h1, h2, h3, h4, h5,
       top: 0; } }
   .ftco-navbar-light .navbar-brand {
     color: #fff;
-    font-family: "Josefin Sans", Arial, sans-serif; }
+    font-family: "Segoe UI", Arial, sans-serif; }
     @media (min-width: 768px) {
       .ftco-navbar-light .navbar-brand {
         color: #fff; } }
@@ -8239,7 +8239,7 @@ h1, h2, h3, h4, h5,
           .owl-carousel.home-slider .slider-item .slider-text {
             text-align: center; } }
         .owl-carousel.home-slider .slider-item .slider-text .subheading {
-          font-family: "Great Vibes", cursive;
+          font-family: "Times New Roman", serif; font-style: italic;
           font-size: 30px;
           color: #c49b63; }
         .owl-carousel.home-slider .slider-item .slider-text h1 {
@@ -8251,7 +8251,7 @@ h1, h2, h3, h4, h5,
           letter-spacing: 1px; }
           .owl-carousel.home-slider .slider-item .slider-text h1 strong {
             color: #fff;
-            font-family: "Josefin Sans", Arial, sans-serif;
+            font-family: "Segoe UI", Arial, sans-serif;
             font-size: 50px; }
           @media (max-width: 991.98px) {
             .owl-carousel.home-slider .slider-item .slider-text h1 {
@@ -9265,7 +9265,7 @@ textarea.form-control {
     font-size: 50px;
     display: block;
     margin-bottom: 0;
-    font-family: "Great Vibes", cursive;
+    font-family: "Times New Roman", serif; font-style: italic;
     color: #c49b63;
     line-height: 1;
     margin-bottom: -21px;

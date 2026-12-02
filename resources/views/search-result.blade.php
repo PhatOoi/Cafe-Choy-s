@@ -234,14 +234,14 @@
 
                                 <div class="card-footer">
                                     <span class="card-price">
-                                        {{ number_format($product->price) }}<span class="price-unit">đ</span>
+                                        @include('components.menu-price')
                                     </span>
 
                                     @auth
                                         <button class="btn-add-cart" onclick='openModal(
                                                 {{ $product->id }},
                                                 @json($product->name),
-                                                {{ $product->price }},
+                                                {{ $product->menu_price }},
                                                 @json($category->name),
                                                 @json(asset('images/' . $product->image_url)),
                                                 @json(\Illuminate\Support\Str::slug($category->name)),
@@ -927,7 +927,7 @@
         }
 
         .menu-title {
-            font-family: 'Great Vibes', cursive;
+            font-family: "Times New Roman", serif; font-style: italic;
             font-size: clamp(3rem, 8vw, 5.5rem);
             color: #f0e6d0;
             margin: 0 0 18px;

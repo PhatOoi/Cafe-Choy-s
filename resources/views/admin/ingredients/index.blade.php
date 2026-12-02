@@ -13,7 +13,7 @@
         padding: 10px 12px;
         font-size: 13px;
         background: #fff;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
     }
 
     .inventory-status {
@@ -45,7 +45,7 @@
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
     }
 
     .btn-soft-danger {
@@ -57,7 +57,7 @@
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
     }
 
     .confirm-overlay {
@@ -112,7 +112,7 @@
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
     }
 
     .btn-confirm-delete {
@@ -124,7 +124,7 @@
         font-size: 13px;
         font-weight: 700;
         cursor: pointer;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
     }
 </style>
 @endsection

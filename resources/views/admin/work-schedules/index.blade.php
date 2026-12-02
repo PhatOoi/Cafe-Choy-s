@@ -90,7 +90,7 @@
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
     }
 
     .btn-soft-admin.approve {
@@ -302,7 +302,7 @@
         border-radius: 12px;
         font-size: 13px;
         font-weight: 700;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
         cursor: pointer;
         transition: all .15s ease;
     }

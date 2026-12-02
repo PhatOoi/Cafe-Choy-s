@@ -100,7 +100,7 @@
     bottom: 28px;
     right: 28px;
     z-index: 9999;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Segoe UI', sans-serif;
 }
 
 /* Trigger button */
@@ -467,7 +467,7 @@
     font-size: 12.5px;
     outline: none;
     transition: border-color .2s;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Segoe UI', sans-serif;
 }
 
 .aibot-input-row input::placeholder { color: rgba(255,255,255,.35); }
@@ -528,7 +528,7 @@
     font-size: 11px;
     cursor: pointer;
     transition: color .2s, background .2s;
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Segoe UI', sans-serif;
 }
 
 .aibot-mode-btn:hover {

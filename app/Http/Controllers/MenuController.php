@@ -6,6 +6,8 @@ use App\Models\Product;
 use App\Models\Size;
 use App\Models\Extra;
 use App\Models\Category;
+use App\Support\DailyMenuOffers;
+use App\Support\BreakfastCombos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -13,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 class MenuController extends Controller
 {
     // Nạp toàn bộ dữ liệu cần thiết cho trang menu và modal tùy chỉnh món.
-    public function index()
+    public function index(DailyMenuOffers $offers, BreakfastCombos $breakfast)
     {
         // Staff không thao tác bằng giao diện menu khách nên điều hướng về dashboard staff.
         if (auth()->check() && auth()->user()->isStaff()) {
@@ -53,7 +55,26 @@ class MenuController extends Controller
             ->limit(6)
             ->get();
 
+        $offerProducts = $categories->flatMap(function ($category) use ($offers) {
+            foreach ($category->products as $product) {
+                $product->setRelation('category', $category);
+                $offers->applyToMenuItem($product);
+            }
+
+            return $category->products->filter(fn ($product) => $product->offer_percent > 0);
+        })->values();
+
+        if ($offerProducts->isNotEmpty()) {
+            $categories->prepend((object) ['name' => 'Ưu đãi hôm nay', 'products' => $offerProducts]);
+        }
+
+        foreach ($topProducts as $product) {
+            $offers->applyToMenuItem($product);
+        }
+
         // Trả dữ liệu sang view menu để render danh mục và modal đặt món.
-        return view('menu', compact('categories', 'toppings', 'sugars', 'ices', 'sizes', 'topProducts'));
+        $breakfastCombos = $breakfast->today();
+
+        return view('menu', compact('categories', 'toppings', 'sugars', 'ices', 'sizes', 'topProducts', 'breakfastCombos'));
     }
 }

@@ -18,8 +18,8 @@ class RegisterController extends Controller
         \Log::info('Đã vào hàm register');
 
         // Kiểm tra dữ liệu đầu vào và validate mật khẩu mạnh
-        $request->validate([
-            'username' => 'required|string|max:255',
+        $request->validateWithBag('registration', [
+            'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => ['required', 'min:6', 'confirmed', function($attribute, $value, $fail) {
                 // Kiểm tra độ mạnh của mật khẩu: ít nhất 1 chữ hoa, 1 chữ thường, 1 số
@@ -29,6 +29,7 @@ class RegisterController extends Controller
             }],
             'phone' => 'required|numeric|digits_between:8,10|unique:users,phone',
         ], [
+            'name.required' => 'Bạn chưa nhập họ và tên.',
             'password.min' => 'Mật khẩu phải có ít nhất 6 ký tự, bao gồm chữ hoa, chữ thường và số.',
             'password.required' => 'Bạn chưa nhập mật khẩu!',
             'password.confirmed' => 'Xác nhận mật khẩu không khớp!',
@@ -53,7 +54,7 @@ class RegisterController extends Controller
 
                 // Tạo tài khoản customer mới với mật khẩu đã hash.
                 $user = new User();
-                $user->name = $request->username;
+                $user->name = $request->name;
                 $user->email = $request->email;
                 $user->password = Hash::make($request->password);
                 $user->phone = $request->phone;
@@ -73,12 +74,13 @@ class RegisterController extends Controller
                 'email' => $request->email,
             ]);
 
-            return back()->withInput()->withErrors([
+            return back()->withInput($request->except('password', 'password_confirmation'))->withErrors([
                 'register_error' => 'Đăng ký thất bại. Vui lòng thử lại sau.',
-            ]);
+            ], 'registration');
         }
 
         // Đăng ký xong thì quay về login để người dùng đăng nhập bằng tài khoản vừa tạo.
-        return redirect('/login')->with('register_success', 'Tạo tài khoản thành công! Bạn có thể đăng nhập.');
+        return redirect()->route('login')
+            ->with('register_success', 'Tạo tài khoản thành công! Hãy đăng nhập bằng email và mật khẩu vừa tạo.');
     }
 }

@@ -22,17 +22,16 @@ class LoginController extends Controller
     // Xử lý đăng nhập
     public function login(Request $request)
     {
-        // Kiểm tra dữ liệu đầu vào: email và password phải hợp lệ
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required',
+            'password' => 'required|string',
+        ], [
+            'email.required' => 'Bạn chưa nhập email.',
+            'email.email' => 'Email không đúng định dạng.',
+            'password.required' => 'Bạn chưa nhập mật khẩu.',
         ]);
 
-        // Kiểm tra người dùng có chọn "Nhớ đăng nhập" không
-        $remember = $request->has('remember');
-
-        // Thử xác thực user bằng email/password và tùy chọn remember me.
-        if (Auth::attempt($credentials, $remember)) {
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
             // Đăng nhập thành công, tạo lại session
             $request->session()->regenerate();
 
@@ -41,7 +40,8 @@ class LoginController extends Controller
         }
 
         // Đăng nhập thất bại, quay lại với thông báo lỗi
-        return back()->with('error', 'Email hoặc mật khẩu không đúng!');
+        return back()->withInput($request->only('email'))
+            ->with('error', 'Email hoặc mật khẩu không đúng!');
     }
 
     // Xử lý đăng xuất

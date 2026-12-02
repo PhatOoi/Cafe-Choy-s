@@ -83,6 +83,7 @@ Route::prefix('forgot-password')->name('forgot-password.')->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/cart',               [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/add',          [CartController::class, 'add'])->name('cart.add');
+    Route::post('/cart/breakfast-combo', [CartController::class, 'addBreakfastCombo'])->name('cart.breakfast-combo');
     Route::post('/cart/update/{key}', [CartController::class, 'update'])->name('cart.update');
     Route::post('/cart/clear-for-support', [CartController::class, 'clearForSupport'])->name('cart.clear-for-support');
     Route::get('/cart/remove/{id}',   [CartController::class, 'remove'])->name('cart.remove');
@@ -124,8 +125,6 @@ Route::prefix('staff')->name('staff.')->middleware(['auth','staff'])->group(func
     Route::post('/chat/reply/{userId}',         [ChatController::class, 'reply'])->name('chat.reply');
     Route::get('/chat/unread',                  [ChatController::class, 'unreadCount'])->name('chat.unread');
     Route::delete('/chat/conversation/{userId}', [ChatController::class, 'closeConversation'])->name('chat.close');
-    Route::get('/orders/confirmed-reminder-ids', [StaffController::class, 'confirmedOrderReminderIds'])->name('orders.confirmed-reminder-ids');
-    Route::get('/orders/reminder-statuses', [StaffController::class, 'orderReminderStatuses'])->name('orders.reminder-statuses');
     Route::get('/revenue/daily', [StaffController::class, 'dailyRevenueReport'])->name('revenue.daily');
     Route::get('/revenue/monthly', [StaffController::class, 'monthlyRevenueReport'])->name('revenue.monthly');
     Route::get('/orders/create',        [StaffController::class, 'createOrder'])->name('create-order');

@@ -12,10 +12,16 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Support\DailyRevenueSnapshotService;
+use App\Support\DailyMenuOffers;
+use App\Support\BreakfastCombos;
 
 // Controller xử lý toàn bộ nghiệp vụ giỏ hàng và checkout của khách.
 class CartController extends Controller
 {
+    public function __construct(private DailyMenuOffers $offers, private BreakfastCombos $breakfast)
+    {
+    }
+
     // Đồng bộ bảng snapshot doanh thu sau những thay đổi ảnh hưởng tới đơn đã thanh toán.
     private function syncDailyRevenueSnapshots(): void
     {
@@ -170,7 +176,9 @@ class CartController extends Controller
             $toppingPrice = (float) Extra::whereIn('name', $options['toppings'])->sum('price');
         }
 
-        return (float) $product->price + $sizeExtra + $toppingPrice;
+        $discount = $product->status === 'available' ? ($this->offers->discounts()[$product->id] ?? 0) : 0;
+
+        return $this->offers->price($product->price, $discount) + $sizeExtra + $toppingPrice;
     }
 
     // Làm sạch cart hiện tại để sửa ngay các item đã lưu sai trong session.
@@ -194,6 +202,15 @@ class CartController extends Controller
         $normalizedCart = [];
 
         foreach ($cart as $item) {
+            if (isset($item['combo_key'])) {
+                $key = $item['combo_key'];
+                $combo = $this->breakfast->today()[$key] ?? null;
+                if ($combo) {
+                    $normalizedCart[$key] = $combo + ['qty' => $item['qty']];
+                }
+                continue;
+            }
+
             $product = $products->get($item['product_id'] ?? null);
             if (!$product) {
                 continue;
@@ -242,6 +259,17 @@ class CartController extends Controller
         return $cart;
     }
 
+    private function hasUnavailableBreakfastCombo(): bool
+    {
+        foreach (session()->get('cart', []) as $item) {
+            if (isset($item['combo_key']) && !isset($this->breakfast->today()[$item['combo_key']])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // Tính badge/cart count từ cart đã normalize.
     private function getCartCount(array $cart): int
     {
@@ -267,6 +295,16 @@ class CartController extends Controller
 
             // Mỗi item trong giỏ trở thành một dòng order item riêng.
             foreach ($cart as $item) {
+                if (isset($item['combo_key'])) {
+                    foreach ($item['components'] as $component) {
+                        $order->items()->create($component + [
+                            'quantity' => $item['qty'],
+                            'note' => $item['name'],
+                        ]);
+                    }
+                    continue;
+                }
+
                 // Gộp option của món vào note để staff/admin xem lại dễ hơn.
                 $itemNoteParts = [];
 
@@ -424,6 +462,28 @@ class CartController extends Controller
         return redirect('/cart');
     }
 
+    public function addBreakfastCombo(Request $request)
+    {
+        $data = $request->validate(['combo_key' => 'required|string']);
+        $combo = $this->breakfast->today()[$data['combo_key']] ?? null;
+        if (!$combo) {
+            return back()->with('breakfast_error', 'Combo này đã hết hoặc nằm ngoài khung giờ bán 08:00–12:00.');
+        }
+
+        $cart = $this->getNormalizedSessionCart();
+        $key = $combo['combo_key'];
+        $quantity = ($cart[$key]['qty'] ?? 0) + 1;
+
+        if ($quantity > 10) {
+            return back()->with('breakfast_error', 'Bạn có thể đặt tối đa 10 phần cho mỗi combo.');
+        }
+
+        $cart[$key] = $combo + ['qty' => $quantity];
+        session()->put('cart', $cart);
+
+        return redirect()->route('cart.index');
+    }
+
     // Hiển thị trang cart hiện tại từ session.
     public function index()
     {
@@ -557,6 +617,10 @@ class CartController extends Controller
             ], 401);
         }
 
+        if ($this->hasUnavailableBreakfastCombo()) {
+            return response()->json(['success' => false, 'message' => 'Combo bữa sáng đã hết. Vui lòng tải lại giỏ hàng trước khi đặt đơn.'], 422);
+        }
+
         $cart = $this->getNormalizedSessionCart(true);
 
         if (empty($cart)) {
@@ -619,6 +683,10 @@ class CartController extends Controller
                 'success' => false,
                 'message' => 'Unauthorized'
             ], 401);
+        }
+
+        if ($this->hasUnavailableBreakfastCombo()) {
+            return response()->json(['success' => false, 'message' => 'Combo bữa sáng đã hết. Vui lòng tải lại giỏ hàng trước khi đặt đơn.'], 422);
         }
 
         $cart = $this->getNormalizedSessionCart(true);

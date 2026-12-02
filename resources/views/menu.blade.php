@@ -158,7 +158,9 @@
     </section>
 
     @php
+        $offersCategory = $categories->firstWhere('name', 'Ưu đãi hôm nay');
         $menuDirectory = [
+            ['label' => 'Ưu đãi hôm nay', 'slug' => 'uu-dai-hom-nay', 'aliases' => ['ưu đãi hôm nay']],
             ['label' => 'Cà phê', 'slug' => 'ca-phe', 'aliases' => ['cà phê', 'ca phe', 'coffee']],
             ['label' => 'Trà sữa', 'slug' => 'tra-sua', 'aliases' => ['trà sữa', 'tra sua', 'milk tea']],
             ['label' => 'Nước ép và sinh tố', 'slug' => 'nuoc-ep-sinh-to', 'aliases' => ['nước ép', 'nuoc ep', 'sinh tố', 'sinh to', 'juice', 'smoothie']],
@@ -214,6 +216,23 @@
         </div>
     </section>
 
+    @if(session('breakfast_error'))
+        <p class="alert alert-warning mb-0" role="alert">{{ session('breakfast_error') }}</p>
+    @endif
+
+    @if($offersCategory || $breakfastCombos)
+        <section class="menu-offers-section" aria-labelledby="daily-offers-title">
+            @if($offersCategory)
+                @include('components.menu-category', ['category' => $offersCategory, 'isOffers' => true])
+            @else
+                <h2 id="daily-offers-title" class="menu-offers-title">Ưu đãi hôm nay</h2>
+            @endif
+            @if($breakfastCombos)
+                @include('components.breakfast-combos')
+            @endif
+        </section>
+    @endif
+
     {{-- ===== GRID SẢN PHẨM THEO PHÂN LOẠI ===== --}}
     <section class="menu-section">
         @if(($topProducts ?? collect())->isNotEmpty())
@@ -256,7 +275,7 @@
 
                                 <div class="card-footer">
                                     <span class="card-price">
-                                        {{ number_format($product->price) }}<span class="price-unit">đ</span>
+                                        @include('components.menu-price')
                                     </span>
 
                                     @auth
@@ -269,7 +288,7 @@
                                             <button class="btn-add-cart" onclick='openModal(
                                                             {{ $product->id }},
                                                             @json($product->name),
-                                                            {{ $product->price }},
+                                                            {{ $product->menu_price }},
                                                             @json($product->category_name),
                                                             @json($imageUrl),
                                                             @json(\Illuminate\Support\Str::slug($product->category_name)),
@@ -304,133 +323,8 @@
             </div>
         @endif
 
-        @foreach($categories as $category)
-            <div class="menu-category-block" id="menu-cat-{{ \Illuminate\Support\Str::slug($category->name) }}">
-                <h2 class="menu-category-title" style="
-                            border-bottom: 2px solid #c8b8a8;
-                            margin-top: 40px;
-                            margin-bottom: 24px;
-                            padding-bottom: 8px;
-                            color: var(--category-title-color, #1a110d);
-                            text-align: left;
-                        ">
-                    {{ $category->name }}
-                </h2>
-                @php
-                    $categorySlug = \Illuminate\Support\Str::slug($category->name);
-                    $productGroups = collect([
-                        [
-                            'label' => null,
-                            'products' => $category->products,
-                        ],
-                    ]);
-
-                    if ($categorySlug === 'tra-va-thuc-uong-theo-mua') {
-                        $coldNames = ['Peach Tea', 'Trà Dâu', 'Trà Trái Cây Nhiệt Đới'];
-                        $hotNames = ['Trà Lài', 'Trà Olong thiết quan âm', 'Trà Dưỡng Nhan'];
-
-                        $coldProducts = collect($coldNames)
-                            ->map(fn ($name) => $category->products->firstWhere('name', $name))
-                            ->filter();
-
-                        $hotProducts = collect($hotNames)
-                            ->map(fn ($name) => $category->products->firstWhere('name', $name))
-                            ->filter();
-
-                        $productGroups = collect([
-                            ['label' => 'Uống lạnh', 'products' => $coldProducts],
-                            ['label' => 'Uống nóng', 'products' => $hotProducts],
-                        ])->filter(fn ($group) => $group['products']->isNotEmpty());
-                    }
-                @endphp
-
-                @foreach($productGroups as $group)
-                    @if($group['label'])
-                        <div class="menu-subcategory-label-wrap">
-                            <h3 class="menu-subcategory-label">{{ $group['label'] }}</h3>
-                        </div>
-                    @endif
-
-                    <div class="menu-grid">
-                        @foreach($group['products'] as $product)
-                            @php $isUnavailable = $product->status !== 'available'; @endphp
-                            <div class="product-card{{ $isUnavailable ? ' product-card--unavailable' : '' }}">
-                                <div class="card-image-wrap">
-                                    @php
-                                        // Nếu image_url là URL (bắt đầu bằng http), dùng trực tiếp; nếu không, thêm đường dẫn local
-                                        $imageUrl = str_starts_with($product->image_url, 'http') 
-                                            ? $product->image_url 
-                                            : asset('images/' . $product->image_url);
-                                    @endphp
-                                    <img src="{{ $imageUrl }}"
-                                        onerror="this.src='https://via.placeholder.com/400x280/c8b8a8/ffffff?text=Coffee'"
-                                        alt="{{ $product->name }}" class="card-img">
-                                    <div class="card-shine"></div>
-                                    @if($product->is_new ?? false)
-                                        <span class="card-badge badge-new">Mới</span>
-                                    @endif
-                                    @if($product->is_hot ?? false)
-                                        <span class="card-badge badge-hot">Bán chạy</span>
-                                    @endif
-                                </div>
-                                <div class="card-body">
-                                    <h3 class="card-name">{{ $product->name }}</h3>
-                                    @if($product->description ?? false)
-                                        <p class="card-desc">{{ Str::limit($product->description, 65) }}</p>
-                                    @endif
-                                    <div class="card-footer">
-                                        <span class="card-price">
-                                            {{ number_format($product->price) }}<span class="price-unit">đ</span>
-                                        </span>
-                                        @auth
-                                            @php
-                                                $buttonImageUrl = str_starts_with($product->image_url, 'http') 
-                                                    ? $product->image_url 
-                                                    : asset('images/' . $product->image_url);
-                                            @endphp
-                                            @if($isUnavailable)
-                                                <button class="btn-add-cart btn-unavailable" disabled>
-                                                    <i class="fas fa-lock" style="font-size:12px;"></i>
-                                                    <span>Đang cập nhật</span>
-                                                </button>
-                                            @else
-                                                <button class="btn-add-cart" onclick='openModal(
-                                                                {{ $product->id }},
-                                                                @json($product->name),
-                                                                {{ $product->price }},
-                                                                @json($category->name),
-                                                                @json($buttonImageUrl),
-                                                                @json(\Illuminate\Support\Str::slug($category->name)),
-                                                                @json($product->description ?? "")
-                                                            )'>
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                        <circle cx="9" cy="21" r="1" />
-                                                        <circle cx="20" cy="21" r="1" />
-                                                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                                                    </svg>
-                                                    <span>Thêm vào giỏ</span>
-                                                </button>
-                                            @endif
-                                        @else
-                                            @if($isUnavailable)
-                                                <button class="btn-add-cart btn-unavailable" disabled>
-                                                    <i class="fas fa-lock" style="font-size:12px;"></i>
-                                                    <span>Đang cập nhật</span>
-                                                </button>
-                                            @else
-                                                <button class="btn-add-cart" onclick="redirectLogin()">
-                                                    <span>Đăng nhập để mua</span>
-                                                </button>
-                                            @endif
-                                        @endauth
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                @endforeach
-            </div>
+        @foreach($categories->reject(fn ($category) => $category === $offersCategory) as $category)
+            @include('components.menu-category')
         @endforeach
 
         <style>
@@ -1134,7 +1028,7 @@
         }
 
         .menu-title {
-            font-family: 'Great Vibes', cursive;
+            font-family: "Times New Roman", serif; font-style: italic;
             font-size: clamp(3rem, 8vw, 5.5rem);
             color: #f0e6d0;
             margin: 0 0 18px;
@@ -1270,6 +1164,70 @@
 
         .menu-category-block {
             scroll-margin-top: 120px;
+        }
+
+        .menu-offers-section {
+            background: #f5e7d4;
+            padding: clamp(24px, 5vw, 52px) clamp(14px, 4vw, 32px);
+        }
+
+        .menu-offers-section .menu-category-block {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .menu-offers-section .menu-offers-title {
+            margin: 0 0 20px;
+            color: #623219;
+            font-size: clamp(1.65rem, 4vw, 2.5rem);
+            font-weight: 700;
+        }
+
+        .menu-offers-section .menu-grid {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+        }
+
+        .menu-offers-section .offer-discount-badge {
+            background: #933916;
+            color: #fff;
+            font-size: .8rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .breakfast-combos {
+            max-width: 1200px;
+            margin: 28px auto 0;
+        }
+
+        .breakfast-combos .card-desc {
+            min-height: 2.8em;
+        }
+
+        .breakfast-combo-images {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: minmax(0, 1fr);
+            aspect-ratio: 2 / 1;
+        }
+
+        .breakfast-combo-images .card-img {
+            min-width: 0;
+            min-height: 0;
+            object-fit: cover;
+        }
+
+        .product-card:hover .breakfast-combo-images .card-img {
+            transform: none;
+        }
+
+        body[data-theme="dark"] .menu-offers-section {
+            background: #39261b;
+        }
+
+        body[data-theme="dark"] .menu-offers-section .menu-offers-title {
+            color: #ffe0b3;
         }
 
         .menu-grid {
@@ -2078,7 +2036,7 @@
             border: 1px solid rgba(201, 169, 110, .36);
             box-shadow: 0 28px 54px rgba(26, 17, 13, .28);
             text-align: center;
-            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             transform: translateY(16px) scale(.98);

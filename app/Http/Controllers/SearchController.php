@@ -8,10 +8,11 @@ use Illuminate\Support\Str;
 use App\Models\Size;
 use App\Models\Extra;
 use App\Models\Category;
+use App\Support\DailyMenuOffers;
 
 class SearchController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, DailyMenuOffers $offers)
     {
         // Từ khóa tìm kiếm lấy từ query string trên thanh search.
         $q = $request->q;
@@ -29,6 +30,12 @@ class SearchController extends Controller
             }])
             ->orderBy('sort_order')
             ->get();
+
+        foreach ($categories as $category) {
+            foreach ($category->products as $product) {
+                $offers->applyToMenuItem($product);
+            }
+        }
 
         // Vẫn nạp đủ option giống trang menu để modal tùy chỉnh món trên trang search dùng lại được.
         $toppings = Extra::topping()->get();

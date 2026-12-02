@@ -154,7 +154,7 @@
         padding: 9px 14px;
         font-size: 13px;
         outline: none;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
     }
     .chat-input-bar input:focus { border-color: var(--primary); }
     .chat-send-btn {

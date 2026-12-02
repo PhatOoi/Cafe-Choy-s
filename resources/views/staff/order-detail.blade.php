@@ -81,7 +81,7 @@
         justify-content: center;
         gap: 8px;
         transition: all .18s;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
     }
     .btn-action-confirm  { background: #eef4ff; color: #4d7cfe; }
     .btn-action-confirm:hover  { background: #4d7cfe; color: #fff; }
@@ -368,10 +368,7 @@
                 <div class="status-actions">
                     @foreach($order->next_statuses as $nextStatus)
                       @continue($nextStatus === 'confirmed' && $order->payment && $order->payment->method === 'bank_transfer' && $order->payment->status !== 'paid')
-                      <form action="{{ route('staff.order.status', $order->id) }}" method="POST"
-                          data-status-reminder-form="true"
-                          data-order-id="{{ $order->id }}"
-                          data-next-status="{{ $nextStatus }}">
+                      <form action="{{ route('staff.order.status', $order->id) }}" method="POST">
                         @csrf
                         <input type="hidden" name="status" value="{{ $nextStatus }}">
                         @php

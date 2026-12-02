@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Thanh toán — Choy's Cafe</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Poppins', sans-serif; background: #f8f5f0; min-height: 100vh; padding: 40px 20px; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f8f5f0; min-height: 100vh; padding: 40px 20px; }
 
         .page-header {
             text-align: center;
@@ -44,7 +43,7 @@
         input, textarea, select {
             width: 100%; padding: 11px 14px;
             border: 1.5px solid #e8ddd2; border-radius: 10px;
-            font-size: 13.5px; font-family: 'Poppins', sans-serif;
+            font-size: 13.5px; font-family: 'Segoe UI', sans-serif;
             color: #1a110d; background: #fdfaf7;
             outline: none; transition: border-color .16s;
         }
@@ -95,7 +94,7 @@
             background: linear-gradient(135deg, #c8773a, #a85f28);
             color: #fff; border: none; border-radius: 12px;
             font-size: 16px; font-weight: 600; cursor: pointer;
-            font-family: 'Poppins', sans-serif; transition: all .2s;
+            font-family: 'Segoe UI', sans-serif; transition: all .2s;
             margin-top: 10px;
         }
         .btn-pay:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(200,119,58,.35); }
@@ -269,7 +268,7 @@ function copy(text) {
     navigator.clipboard.writeText(text).then(() => {
         const t = document.createElement('div');
         t.textContent = '✅ Đã sao chép!';
-        t.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#1a110d;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;z-index:9999;font-family:Poppins,sans-serif;';
+        t.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#1a110d;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;z-index:9999;font-family:Segoe UI,Arial,sans-serif;';
         document.body.appendChild(t);
         setTimeout(() => t.remove(), 2000);
     });

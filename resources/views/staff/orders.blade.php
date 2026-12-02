@@ -23,7 +23,7 @@
         border: 1px solid #e0e4ee;
         border-radius: 8px;
         font-size: 13px;
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Segoe UI', sans-serif;
         color: #1a1a2e;
         background: #f8f9fc;
         outline: none;
@@ -252,10 +252,7 @@
                                 </button>
                             </form>
                             @elseif(count($order->next_statuses) > 0)
-                                <form action="{{ route('staff.order.status', $order->id) }}" method="POST" style="margin:0;"
-                                    data-status-reminder-form="true"
-                                    data-order-id="{{ $order->id }}"
-                                    data-next-status="{{ $order->next_statuses[0] }}">
+                                <form action="{{ route('staff.order.status', $order->id) }}" method="POST" style="margin:0;">
                                 @csrf
                                 <input type="hidden" name="status" value="{{ $order->next_statuses[0] }}">
                                 <button type="submit" class="action-btn btn-next">
