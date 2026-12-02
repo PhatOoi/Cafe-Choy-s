@@ -371,9 +371,12 @@
                             <span aria-hidden="true">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
                             <span>{{ $review->rating }}/5 sao</span>
                         </p>
-                        @if($review->paid_at)
-                            <p>Thanh toán lúc <time datetime="{{ $review->paid_at->toIso8601String() }}">{{ $review->paid_at->format('H:i \n\g\à\y d/m/Y') }}</time></p>
-                        @endif
+                        <p class="home-review-meta">
+                            <span>Hóa đơn #{{ str_pad((string) $review->order_id, 6, '0', STR_PAD_LEFT) }}</span>
+                            @if($review->paid_at)
+                                <time datetime="{{ $review->paid_at->toIso8601String() }}">{{ $review->paid_at->format('H:i d/m/Y') }}</time>
+                            @endif
+                        </p>
                         <ul aria-label="Món đã đặt">
                             @foreach($review->order->items as $item)
                                 <li>{{ $item->quantity }} × {{ $item->product?->name ?? 'Món đã ngừng bán' }}</li>
@@ -396,6 +399,8 @@
         .home-review-card { padding: 18px; border: 1px solid #594538; border-radius: 14px; background: #281e18; overflow-wrap: anywhere; }
         .home-review-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #f0c786; font-weight: 700; }
         .home-review-card p { margin-bottom: 8px; }
+        .home-review-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: .875rem; }
+        .home-review-meta time::before { content: "·"; margin-right: 10px; color: #c49b63; }
         .home-review-card ul { margin: 0; padding-left: 20px; }
         .home-review-card blockquote { margin: 12px 0 0; padding-left: 12px; border-left: 2px solid #c49b63; white-space: pre-wrap; }
     </style>
