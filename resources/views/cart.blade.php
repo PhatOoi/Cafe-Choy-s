@@ -344,10 +344,10 @@
                                                             <div class="font-weight-bold mb-2" style="font-size:16px;">Cách 2: Chuyển khoản theo thông tin</div>
                                                             <div class="card p-3" style="background:#fff;border:1px solid #e0e0e0;">
                                                                     <div class="d-flex align-items-center mb-2">
-                                                                        <span style="font-weight:bold;font-size:18px;color:#1f9d55;">Vietcombank</span>
+                                                                        <span class="qr-bank-name" style="font-weight:bold;font-size:18px;">Vietcombank</span>
                                                                     </div>
                                                                     <div style="font-size:15px;">
-                                                                        <div><b>Ngân hàng:</b> <span style="color:#1f9d55;">Vietcombank</span></div>
+                                                                        <div><b>Ngân hàng:</b> <span class="qr-bank-name">Vietcombank</span></div>
                                                                         <div><b>Thụ hưởng:</b> TRAN QUOC LONG</div>
                                                                         <div><b>Số tài khoản:</b> 1042131375</div>
                                                                         <div><b>Số tiền:</b> <span id="qr-amount">{{ number_format($qrAmount) }} đ</span></div>
@@ -401,7 +401,7 @@
                                                                     <div style="width:46%; padding-right:8px; text-align:left;">
                                                                         <div style="font-size:12px; font-weight:600; line-height:1.35; word-break:break-word;">{{ $item['name'] }}</div>
                                                                         @if(!empty($billMeta))
-                                                                            <div style="font-size:10px; color:#888; font-style:italic; margin-top:2px; line-height:1.4;">
+                                                                            <div style="font-size:10px; color:#595959; font-style:italic; margin-top:2px; line-height:1.4;">
                                                                                 @foreach($billMeta as $metaLine)
                                                                                     <div>{{ $metaLine }}</div>
                                                                                 @endforeach
@@ -756,7 +756,7 @@
                                             var item = entry[1] || {};
                                             var metaLines = getCartMetaLines(item, '- ');
                                             var metaHtml = metaLines.length > 0
-                                                ? '<div style="font-size:10px; color:#888; font-style:italic; margin-top:2px; line-height:1.4;">' + metaLines.map(function(line) {
+                                                ? '<div style="font-size:10px; color:#595959; font-style:italic; margin-top:2px; line-height:1.4;">' + metaLines.map(function(line) {
                                                     return '<div>' + escapeHtml(line) + '</div>';
                                                 }).join('') + '</div>'
                                                 : '';

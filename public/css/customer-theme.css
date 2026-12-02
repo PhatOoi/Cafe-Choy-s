@@ -140,6 +140,43 @@ html[data-customer-theme] .order-history-section .order-item-row {
     border-radius: 14px;
 }
 
+html[data-customer-theme] .modal-sheet .price-summary {
+    background: var(--customer-surface);
+    border-color: var(--customer-line);
+}
+
+html[data-customer-theme] .modal-sheet :is(.section-label, .size-btn:not(.active) .size-letter) {
+    color: var(--customer-ink);
+}
+
+html[data-customer-theme] .modal-sheet :is(.price-hint, .size-btn:not(.active) .size-price) {
+    color: var(--customer-muted);
+}
+
+html[data-customer-theme] .modal-sheet .optional-badge {
+    background: var(--customer-surface);
+    color: var(--customer-muted);
+}
+
+html[data-customer-theme] .modal-sheet .topping-item.active {
+    background: var(--customer-surface);
+    border-color: var(--customer-accent);
+}
+
+html[data-customer-theme] .modal-sheet #noteInput::placeholder {
+    color: var(--customer-muted);
+    opacity: 1;
+}
+
+html[data-customer-theme] #qrPaymentModal .modal-body {
+    background: var(--customer-surface) !important;
+    color: var(--customer-ink);
+}
+
+html[data-customer-theme] #qrPaymentModal .qr-bank-name {
+    color: var(--customer-accent);
+}
+
 html[data-customer-theme] :is(.menu-title, .menu-category-title, .menu-offers-title, .menu-directory-label, .card-name, .card-price, .order-code, .order-item-title, .order-item-side, .tp-name, .price-total),
 html[data-customer-theme] :is(.history-hero, .history-empty, .support-hero, .support-contact-card, .faq-section) :is(h1, h2, h3),
 html[data-customer-theme] :is(.history-summary-card, .order-meta-item) strong,
@@ -302,9 +339,18 @@ html[data-customer-theme="light"] :is(.coffee-footer .newsletter-form input, .su
     opacity: 1;
 }
 
-html[data-customer-theme="dark"] :is(.customer-page-login, [class^="customer-page-forgot-password"]) > .container,
-html[data-customer-theme="dark"] :is(.customer-page-login, [class^="customer-page-forgot-password"]) .input-box input {
+html[data-customer-theme] :is(.customer-page-login, [class^="customer-page-forgot-password"]) > .container,
+html[data-customer-theme] :is(.customer-page-login, [class^="customer-page-forgot-password"]) .input-box input {
     background: var(--customer-surface);
     color: var(--customer-ink);
     border-color: var(--customer-line);
+}
+
+html[data-customer-theme] :is(.customer-page-login, [class^="customer-page-forgot-password"]) .left :is(h1, h2, label, .toggle-text) {
+    color: var(--customer-ink);
+}
+
+html[data-customer-theme] :is(.customer-page-login, [class^="customer-page-forgot-password"]) .left input::placeholder {
+    color: var(--customer-muted);
+    opacity: 1;
 }
