@@ -235,23 +235,60 @@
     </div>
 </div>
 
+@foreach([
+    'short' => ['Sản phẩm có hạn sử dụng ngắn', 'Không quá 7 ngày kể từ ngày nhập.'],
+    'soon' => ['Sản phẩm sắp hết hạn', 'Còn từ 0 đến 3 ngày, xếp theo hạn gần nhất.'],
+] as $tag => [$title, $description])
+    <details class="card" style="margin-bottom:16px;">
+        <summary style="cursor:pointer;padding:14px 20px;font-weight:700;">
+            {{ $title }} · {{ $lotsByExpiry[$tag]->count() }} lô
+        </summary>
+        <div class="card-body">
+            <p class="schedule-table-note">{{ $description }}</p>
+            @if($lotsByExpiry[$tag]->isEmpty())
+                <p class="schedule-empty">Không có lô nào trong mục này.</p>
+            @else
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Sản phẩm</th>
+                                <th scope="col">Số lô</th>
+                                <th scope="col">Ngày nhập</th>
+                                <th scope="col">Hạn sử dụng</th>
+                                <th scope="col">Tồn kho</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($lotsByExpiry[$tag] as $lot)
+                                <tr>
+                                    <td>{{ $lot->name }}</td>
+                                    <td>{{ $lot->lot_number ?: '—' }}</td>
+                                    <td>{{ $lot->received_date?->format('d/m/Y') ?? '—' }}</td>
+                                    <td>{{ $lot->expiry_date->format('d/m/Y') }}</td>
+                                    <td>{{ rtrim(rtrim(number_format($lot->stock_quantity, 2, ',', '.'), '0'), ',') }} {{ $lot->unit }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </details>
+@endforeach
+
 {{-- Wrapper tiêu đề + bộ lọc tháng --}}
 <div class="card" style="margin-bottom:0;">
     <div class="card-header">
         <div>
             <div class="card-header-title"><i class="fas fa-file-import" style="color:#0369a1;"></i> Danh sách nhập kho</div>
-            <p class="schedule-table-note">Hạn ngắn: không quá 7 ngày từ ngày nhập. Sắp hết hạn: còn 0–3 ngày.</p>
+            <p class="schedule-table-note">Lọc theo tháng để xem các lô đã nhập.</p>
         </div>
         <form method="GET" action="{{ route('admin.ingredients') }}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <input type="month" name="filter_month" class="inventory-field" style="width:160px;height:36px;"
                 value="{{ $filterMonth ?? '' }}" max="{{ now()->format('Y-m') }}">
-            <select name="expiry_filter" class="inventory-field" aria-label="Phân loại hạn sử dụng" style="width:auto;height:36px;">
-                <option value="">Mọi hạn sử dụng</option>
-                <option value="short" @selected($expiryFilter === 'short')>Hạn ngắn</option>
-                <option value="soon" @selected($expiryFilter === 'soon')>Sắp hết hạn</option>
-            </select>
             <button type="submit" class="btn-soft-save" style="height:36px;white-space:nowrap;"><i class="fas fa-filter"></i> Lọc</button>
-            @if($filterMonth || $expiryFilter)
+            @if($filterMonth)
                 <a href="{{ route('admin.ingredients') }}" class="btn-soft-danger" style="height:36px;display:inline-flex;align-items:center;gap:5px;text-decoration:none;"><i class="fas fa-xmark"></i> Xóa lọc</a>
             @endif
         </form>
@@ -365,9 +402,7 @@
     <div class="card" style="margin-top:14px;">
         <div class="card-body">
             <div class="schedule-empty">
-                @if($expiryFilter)
-                    Không có lô nào khớp bộ lọc hạn sử dụng đã chọn.
-                @elseif($filterMonth)
+                @if($filterMonth)
                     Không có dữ liệu nhập kho trong tháng {{ \Carbon\Carbon::parse($filterMonth)->format('m/Y') }}.
                 @else
                     Chưa có nguyên liệu nào trong kho.
