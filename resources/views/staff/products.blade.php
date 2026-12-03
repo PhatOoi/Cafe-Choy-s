@@ -282,7 +282,7 @@
 {{-- Tóm tắt --}}
 @php
     $totalCount     = $products->count();
-    $availableCount = $products->where('status', 'available')->count();
+    $availableCount = $products->where('menu_status', 'available')->count();
     $lockedCount    = $totalCount - $availableCount;
 @endphp
 <div class="summary-bar">
@@ -349,7 +349,7 @@
         </thead>
         <tbody>
             @forelse($products as $product)
-            <tr class="{{ $product->status !== 'available' ? 'row-unavailable' : '' }}">
+            <tr class="{{ $product->menu_status !== 'available' ? 'row-unavailable' : '' }}">
                 <td>
                     <div style="display:flex;align-items:center;gap:12px;">
                         @if($product->image_url)
@@ -375,16 +375,22 @@
                 <td style="color:#666;">{{ $product->category->name ?? '—' }}</td>
                 <td style="font-weight:600;color:var(--primary);">{{ number_format($product->price) }}đ</td>
                 <td>
-                    @if($product->status === 'available')
+                    @if($product->menu_status === 'available')
                         <span class="badge-available"><i class="fas fa-circle" style="font-size:8px;"></i> Đang bán</span>
                     @else
-                        <span class="badge-unavailable">{{ $product->status === 'sold_out' ? 'Hết món' : 'Tạm ngưng' }}</span>
+                        <span class="badge-unavailable">{{ $product->menu_status === 'sold_out' ? 'Hết món' : 'Tạm ngưng' }}</span>
+                    @endif
+                    @if($product->menu_stock !== null)
+                        <div class="small mt-1">Còn {{ $product->menu_stock }} phần</div>
                     @endif
                 </td>
                 <td style="text-align:center;">
                     <a href="{{ route('staff.products.edit', $product) }}" class="btn-clear-filter">
                         <i class="fas fa-pen" aria-hidden="true"></i> Sửa
                     </a>
+                    @if($product->menu_stock === 0 && $product->status === 'available')
+                        <a href="{{ route('staff.ingredient-withdrawals.index') }}" class="btn-clear-filter">Xuất thêm</a>
+                    @else
                     <form method="POST" action="{{ route('staff.products.toggle', $product->id) }}" style="display:inline;">
                         @csrf
                         @method('PATCH')
@@ -409,6 +415,7 @@
                             </button>
                         @endif
                     </form>
+                    @endif
                     @if($pendingDeletions->has($product->id))
                         <span class="badge-unavailable">Chờ duyệt xóa</span>
                     @else

@@ -18,6 +18,7 @@ use Illuminate\Validation\ValidationException;
 use App\Models\WorkScheduleRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -904,7 +905,7 @@ class StaffController extends Controller
     }
 
     // Danh sách tất cả sản phẩm để nhân viên xem và thay đổi trạng thái khóa/mở.
-    public function staffProducts(Request $request)
+    public function staffProducts(Request $request, SnackInventory $snackInventory)
     {
         $query = Product::with('category')->orderBy('category_id')->orderBy('name');
 
@@ -916,11 +917,18 @@ class StaffController extends Controller
             $query->where('category_id', $request->category);
         }
 
+        $snackStockByName = $snackInventory->menuStock();
+        $products = $query->get()->each(function (Product $product) use ($snackStockByName) {
+            $product->menu_stock = $product->category?->slug === 'banh-snack'
+                ? $snackStockByName->get(Str::slug($product->name), 0)
+                : null;
+            $product->menu_status = $product->menu_stock === 0 ? 'sold_out' : $product->status;
+        });
+
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $products = $products->where('menu_status', $request->input('status'));
         }
 
-        $products   = $query->get();
         $categories = \App\Models\Category::orderBy('sort_order')->get();
 
         $pendingDeletions = \App\Models\ProductDeletionRequest::where('status', 'pending')
