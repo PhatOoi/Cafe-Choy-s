@@ -64,6 +64,7 @@ Route::post('/register',[RegisterController::class, 'register'])->name('register
 Route::prefix('forgot-password')->name('forgot-password.')->group(function () {
     Route::get('/',        [ForgotPasswordController::class, 'showEmailForm'])->name('email-form');
     Route::post('/send',   [ForgotPasswordController::class, 'sendCode'])->name('send-code');
+    Route::post('/resend', [ForgotPasswordController::class, 'resendCode'])->name('resend-code');
     Route::get('/verify',  [ForgotPasswordController::class, 'showVerifyForm'])->name('verify-form');
     Route::post('/verify', [ForgotPasswordController::class, 'verifyCode'])->name('verify-code');
     Route::get('/reset',   [ForgotPasswordController::class, 'showResetForm'])->name('reset-form');

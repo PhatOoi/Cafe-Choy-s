@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use App\Models\User;
 
 class ForgotPasswordController extends Controller
@@ -24,12 +26,35 @@ class ForgotPasswordController extends Controller
             'email' => 'required|email|exists:users,email',
         ]);
 
+        return $this->deliverCode($request->email, false);
+    }
+
+    public function resendCode()
+    {
+        $email = session('pending_reset_email');
+
+        if (!$email) {
+            return redirect()->route('forgot-password.email-form');
+        }
+
+        return $this->deliverCode($email, true);
+    }
+
+    private function deliverCode(string $email, bool $isResend)
+    {
+        $key = 'password-reset-send:' . hash('sha256', Str::lower($email));
+        if (RateLimiter::tooManyAttempts($key, 1)) {
+            return back()->withErrors([
+                'email' => 'Vui lòng đợi ' . RateLimiter::availableIn($key) . ' giây trước khi gửi lại mã.',
+            ])->withInput(['email' => $email]);
+        }
+
         // Tạo mã xác thực ngẫu nhiên 6 số
         $code = random_int(100000, 999999);
 
         // Lưu mã xác thực vào bảng password_resets
         DB::table('password_resets')->updateOrInsert(
-            ['email' => $request->email],
+            ['email' => $email],
             [
                 'token' => Hash::make($code),
                 'created_at' => now(),
@@ -37,21 +62,28 @@ class ForgotPasswordController extends Controller
         );
 
         // Gửi email mã xác thực cho người dùng
-        Mail::raw('Mã xác thực của bạn là: ' . $code, function ($message) use ($request) {
-            $message->to($request->email)
+        Mail::raw('Mã xác thực của bạn là: ' . $code, function ($message) use ($email) {
+            $message->to($email)
                 ->subject('Mã xác thực đặt lại mật khẩu');
         });
 
-        // Chuyển sang bước nhập mã, đồng thời flash email để view biết đang reset cho ai.
-        return redirect()->route('forgot-password.verify-form')->with('email', $request->email);
+        RateLimiter::hit($key, 60);
+        session()->forget('reset_email');
+        session()->put('pending_reset_email', $email);
+
+        $response = redirect()->route('forgot-password.verify-form');
+
+        return $isResend ? $response->with('code_resent', 'Đã gửi lại mã. Vui lòng kiểm tra email và dùng mã mới nhất.') : $response;
     }
 
     // Hiển thị form nhập mã xác thực
     public function showVerifyForm(Request $request)
     {
-        // Lấy email đã lưu ở bước gửi mã để đổ vào form xác minh.
-        $email = session('email');
-        return view('auth.forgot-password-verify', compact('email'));
+        if (!session()->has('pending_reset_email')) {
+            return redirect()->route('forgot-password.email-form');
+        }
+
+        return view('auth.forgot-password-verify');
     }
 
     // Xác thực mã xác nhận
@@ -61,7 +93,11 @@ class ForgotPasswordController extends Controller
             'code' => 'required|digits:6',
         ]);
 
-        $email = $request->email;
+        $email = session('pending_reset_email');
+        if (!$email) {
+            return redirect()->route('forgot-password.email-form');
+        }
+
         $reset = DB::table('password_resets')->where('email', $email)->first();
 
         // Kiểm tra mã xác thực có đúng không
@@ -70,6 +106,7 @@ class ForgotPasswordController extends Controller
         }
 
         // Lưu email vào session để chuyển sang bước đặt lại mật khẩu
+        session()->forget('pending_reset_email');
         session(['reset_email' => $email]);
         return redirect()->route('forgot-password.reset-form');
     }

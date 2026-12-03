@@ -14,13 +14,19 @@
                 <h2>Xác thực mã</h2>
                 <form action="{{ route('forgot-password.verify-code') }}" method="POST">
                     @csrf
-                    <input type="hidden" name="email" value="{{ $email }}">
                     <div class="input-box">
                         <label for="code">Mã xác thực</label>
-                        <input type="text" name="code" maxlength="6" placeholder="Nhập mã 6 số" required>
+                        <input type="text" id="code" name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="Nhập mã 6 số" required>
                     </div>
                     <button class="btn" type="submit">Xác nhận</button>
                 </form>
+                <form action="{{ route('forgot-password.resend-code') }}" method="POST" style="margin-top:12px;">
+                    @csrf
+                    <button class="btn" type="submit">Gửi lại mã</button>
+                </form>
+                @if(session('code_resent'))
+                    <div class="auth-alert auth-alert-success" role="status">{{ session('code_resent') }}</div>
+                @endif
                 @if ($errors->any())
                     <div class="auth-error-list">
                         @foreach ($errors->all() as $error)
