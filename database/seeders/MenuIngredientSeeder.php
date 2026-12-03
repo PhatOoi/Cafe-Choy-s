@@ -10,48 +10,65 @@ class MenuIngredientSeeder extends Seeder
 {
     public function run(): void
     {
-        // Mã, nguyên liệu, đơn vị, số ngày minh họa và nhóm món dự kiến sử dụng.
+        // Mã mẫu cũ, số lô, nguyên liệu, đơn vị, số ngày minh họa và nhóm món.
         $items = [
-            ['CA-PHE', 'Hạt cà phê rang', 'kg', 90, 'Cà phê đen, cà phê sữa, cà phê muối, bạc xỉu, cappuccino, latte, Frappuccino caramel và thạch cà phê'],
-            ['SUA-TUOI', 'Sữa tươi không đường', 'lít', 7, 'Bạc xỉu, cappuccino, latte, trà sữa và đá xay'],
-            ['SUA-DAC', 'Sữa đặc', 'hộp', 90, 'Cà phê sữa, bạc xỉu và đá xay'],
-            ['KEM-SUA', 'Kem sữa', 'hộp', 7, 'Cà phê muối, kem trứng và kem macchiato'],
-            ['MUOI', 'Muối', 'kg', 180, 'Cà phê muối'],
-            ['DUONG', 'Đường cát', 'kg', 180, 'Cà phê, trà, trà sữa, đá xay và nước ép'],
-            ['TRA-DEN', 'Trà đen', 'kg', 120, 'Trà sữa trân châu'],
-            ['TRA-THAI-XANH', 'Trà Thái xanh', 'gói', 120, 'Trà sữa Thái xanh'],
-            ['TRA-THAI-DO', 'Trà Thái đỏ', 'gói', 120, 'Trà sữa Thái đỏ'],
-            ['KEM-BEO', 'Bột kem béo', 'gói', 90, 'Trà sữa trân châu, trà sữa Thái xanh và trà sữa Thái đỏ'],
-            ['TRA-LAI', 'Trà lài', 'kg', 120, 'Trà lài và nền trà trái cây'],
-            ['TRA-OLONG', 'Trà ô long Thiết Quan Âm', 'kg', 120, 'Trà ô long Thiết Quan Âm'],
-            ['DAO', 'Đào ngâm', 'hộp', 90, 'Peach Tea'],
-            ['SIRO-DAU', 'Siro dâu', 'chai', 90, 'Trà dâu'],
-            ['DUONG-NHAN', 'Nguyên liệu trà dưỡng nhan', 'gói', 90, 'Trà dưỡng nhan'],
-            ['TRAI-CAY', 'Trái cây nhiệt đới pha trà', 'kg', 3, 'Trà trái cây nhiệt đới'],
-            ['MATCHA', 'Bột matcha', 'gói', 90, 'Đá xay matcha'],
-            ['OREO', 'Bánh quy Oreo', 'gói', 90, 'Đá xay Oreo'],
-            ['CARAMEL', 'Sốt caramel', 'chai', 90, 'Frappuccino caramel'],
-            ['CAM', 'Cam tươi', 'kg', 5, 'Nước ép cam'],
-            ['TAO', 'Táo tươi', 'kg', 7, 'Nước ép táo'],
-            ['DUA-HAU', 'Dưa hấu', 'kg', 4, 'Nước ép dưa hấu'],
-            ['TC-DEN', 'Trân châu đen', 'gói', 90, 'Topping cho trà sữa và các món có tùy chọn'],
-            ['TC-VANG', 'Trân châu hoàng kim', 'gói', 90, 'Topping cho trà sữa và các món có tùy chọn'],
-            ['THACH-CF', 'Thạch cà phê', 'hộp', 5, 'Topping thạch cà phê'],
-            ['KEM-TRUNG', 'Kem trứng', 'hộp', 2, 'Topping kem trứng'],
-            ['PHO-MAI', 'Phô mai tươi', 'hộp', 5, 'Topping phô mai tươi'],
-            ['MACCHIATO', 'Kem macchiato', 'hộp', 2, 'Topping kem macchiato'],
-            ['BANH-MI', 'Bánh mì bơ tỏi', 'cái', 2, 'Bánh mì bơ tỏi và combo bữa sáng'],
-            ['CROISSANT', 'Bánh sừng bò', 'cái', 2, 'Bánh sừng bò và combo bữa sáng'],
-            ['CHEESECAKE', 'Cheesecake', 'phần', 3, 'Cheesecake'],
-            ['COOKIE', 'Cookie chocolate', 'cái', 7, 'Cookie chocolate'],
-            ['DONUT', 'Donut', 'cái', 2, 'Donut'],
-            ['TIRAMISU', 'Tiramisu', 'phần', 3, 'Tiramisu'],
+            ['CA-PHE', 'C003', 'Hạt cà phê rang', 'kg', 90, 'Cà phê đen, cà phê sữa, cà phê muối, bạc xỉu, cappuccino, latte, Frappuccino caramel và thạch cà phê'],
+            ['SUA-TUOI', 'ST001', 'Sữa tươi không đường', 'lít', 7, 'Bạc xỉu, cappuccino, latte, trà sữa và đá xay'],
+            ['SUA-DAC', 'SĐ002', 'Sữa đặc', 'hộp', 90, 'Cà phê sữa, bạc xỉu và đá xay'],
+            ['KEM-SUA', 'KS001', 'Kem sữa', 'hộp', 7, 'Cà phê muối, kem trứng và kem macchiato'],
+            ['MUOI', 'MU001', 'Muối', 'kg', 180, 'Cà phê muối'],
+            ['DUONG', 'Đ002', 'Đường cát', 'kg', 180, 'Cà phê, trà, trà sữa, đá xay và nước ép'],
+            ['TRA-DEN', 'TD002', 'Trà đen', 'kg', 120, 'Trà sữa trân châu'],
+            ['TRA-THAI-XANH', 'TTX001', 'Trà Thái xanh', 'gói', 120, 'Trà sữa Thái xanh'],
+            ['TRA-THAI-DO', 'TTĐ001', 'Trà Thái đỏ', 'gói', 120, 'Trà sữa Thái đỏ'],
+            ['KEM-BEO', 'KB002', 'Bột kem béo', 'gói', 90, 'Trà sữa trân châu, trà sữa Thái xanh và trà sữa Thái đỏ'],
+            ['TRA-LAI', 'TL002', 'Trà lài', 'kg', 120, 'Trà lài và nền trà trái cây'],
+            ['TRA-OLONG', 'TO001', 'Trà ô long Thiết Quan Âm', 'kg', 120, 'Trà ô long Thiết Quan Âm'],
+            ['DAO', 'DN001', 'Đào ngâm', 'hộp', 90, 'Peach Tea'],
+            ['SIRO-DAU', 'SRD002', 'Siro dâu', 'chai', 90, 'Trà dâu'],
+            ['DUONG-NHAN', 'TDN001', 'Nguyên liệu trà dưỡng nhan', 'gói', 90, 'Trà dưỡng nhan'],
+            ['TRAI-CAY', 'TC001', 'Trái cây nhiệt đới pha trà', 'kg', 3, 'Trà trái cây nhiệt đới'],
+            ['MATCHA', 'M002', 'Bột matcha', 'gói', 90, 'Đá xay matcha'],
+            ['OREO', 'OR001', 'Bánh quy Oreo', 'gói', 90, 'Đá xay Oreo'],
+            ['CARAMEL', 'CR001', 'Sốt caramel', 'chai', 90, 'Frappuccino caramel'],
+            ['CAM', 'CAM001', 'Cam tươi', 'kg', 5, 'Nước ép cam'],
+            ['TAO', 'TAO001', 'Táo tươi', 'kg', 7, 'Nước ép táo'],
+            ['DUA-HAU', 'DH001', 'Dưa hấu', 'kg', 4, 'Nước ép dưa hấu'],
+            ['TC-DEN', 'TCD001', 'Trân châu đen', 'gói', 90, 'Topping cho trà sữa và các món có tùy chọn'],
+            ['TC-VANG', 'TCV001', 'Trân châu hoàng kim', 'gói', 90, 'Topping cho trà sữa và các món có tùy chọn'],
+            ['THACH-CF', 'TCF001', 'Thạch cà phê', 'hộp', 5, 'Topping thạch cà phê'],
+            ['KEM-TRUNG', 'KT001', 'Kem trứng', 'hộp', 2, 'Topping kem trứng'],
+            ['PHO-MAI', 'PM001', 'Phô mai tươi', 'hộp', 5, 'Topping phô mai tươi'],
+            ['MACCHIATO', 'MC001', 'Kem macchiato', 'hộp', 2, 'Topping kem macchiato'],
+            ['BANH-MI', 'BM001', 'Bánh mì bơ tỏi', 'cái', 2, 'Bánh mì bơ tỏi và combo bữa sáng'],
+            ['CROISSANT', 'BSB001', 'Bánh sừng bò', 'cái', 2, 'Bánh sừng bò và combo bữa sáng'],
+            ['CHEESECAKE', 'CC001', 'Cheesecake', 'phần', 3, 'Cheesecake'],
+            ['COOKIE', 'CK001', 'Cookie chocolate', 'cái', 7, 'Cookie chocolate'],
+            ['DONUT', 'DT001', 'Donut', 'cái', 2, 'Donut'],
+            ['TIRAMISU', 'TM001', 'Tiramisu', 'phần', 3, 'Tiramisu'],
         ];
         $sampleDate = now('Asia/Ho_Chi_Minh')->startOfDay();
 
         DB::transaction(function () use ($items, $sampleDate) {
-            foreach ($items as [$code, $name, $unit, $days, $menuItems]) {
-                Ingredient::firstOrCreate(['lot_number' => 'MAU-MENU-' . $code], [
+            foreach ($items as [$legacyCode, $lotNumber, $name, $unit, $days, $menuItems]) {
+                $existing = Ingredient::where('lot_number', 'MAU-MENU-' . $legacyCode)->first();
+                if (!$existing && Ingredient::where('name', $name)->where('note', 'like', 'Lô mẫu, HSD minh họa.%')->exists()) {
+                    continue;
+                }
+
+                $prefix = substr($lotNumber, 0, -3);
+                $number = (int) substr($lotNumber, -3);
+                while (Ingredient::where('lot_number', $lotNumber)->exists()) {
+                    $lotNumber = $prefix . str_pad((string) ++$number, 3, '0', STR_PAD_LEFT);
+                }
+
+                if ($existing) {
+                    $existing->update(['lot_number' => $lotNumber]);
+                    continue;
+                }
+
+                Ingredient::create([
+                    'lot_number' => $lotNumber,
                     'name' => $name,
                     'unit' => $unit,
                     'stock_quantity' => 0,
