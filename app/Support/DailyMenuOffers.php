@@ -2,30 +2,43 @@
 
 namespace App\Support;
 
+use App\Models\Ingredient;
 use App\Models\Product;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class DailyMenuOffers
 {
     public function discounts(): array
     {
         return once(function () {
-            $today = now('Asia/Ho_Chi_Minh');
-            $date = $today->toDateString();
-            $seed = config('app.key') . '|' . $date;
+            $today = now('Asia/Ho_Chi_Minh')->startOfDay();
+            $discountByDate = [];
+            foreach ([15, 14, 12, 10] as $daysLeft => $percent) {
+                $discountByDate[$today->copy()->addDays($daysLeft)->toDateString()] = $percent;
+            }
 
-            return Cache::remember('daily-menu-offers:v2:' . $date, $today->copy()->addDay()->startOfDay(), function () use ($seed) {
-                $rank = fn (string $value) => hash('sha256', $seed . '|' . $value);
-                $count = 3 + hexdec($rank('count')[0]) % 2;
+            $expiringStock = Ingredient::where('stock_quantity', '>', 0)
+                ->whereBetween('expiry_date', [array_key_first($discountByDate), array_key_last($discountByDate)])
+                ->orderBy('expiry_date')
+                ->get(['name', 'expiry_date'])
+                ->groupBy(fn (Ingredient $lot) => Str::slug($lot->name))
+                ->map(fn ($lots) => $discountByDate[$lots->first()->expiry_date->toDateString()]);
 
-                return Product::withoutSmoothies()->where('status', 'available')
-                    ->where('price', '>', 0)
-                    ->pluck('id')
-                    ->sortBy(fn ($id) => $rank('rank:' . $id))
-                    ->take($count)
-                    ->mapWithKeys(fn ($id) => [$id => 10 + hexdec(substr($rank('discount:' . $id), 0, 4)) % 6])
-                    ->all();
-            });
+            if ($expiringStock->isEmpty()) {
+                return [];
+            }
+
+            $recipes = config('menu-ingredients');
+
+            return Product::withoutSmoothies()->where('status', 'available')
+                ->where('price', '>', 0)
+                ->orderBy('id')
+                ->pluck('name', 'id')
+                ->map(fn ($name) => $expiringStock->only($recipes[Str::slug($name)] ?? [])->max() ?? 0)
+                ->filter()
+                ->sortDesc()
+                ->take(4)
+                ->all();
         });
     }
 
