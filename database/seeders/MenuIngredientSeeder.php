@@ -29,7 +29,7 @@ class MenuIngredientSeeder extends Seeder
             ['DUONG-NHAN', 'TDN001', 'Nguyên liệu trà dưỡng nhan', 'Vườn Trà', 'gói', 90, 10, 44000, 'Trà dưỡng nhan'],
             ['TRAI-CAY', 'TC001', 'Trái cây nhiệt đới pha trà', 'Vườn Trái Cây', 'kg', 3, 6, 62000, 'Trà trái cây nhiệt đới'],
             ['MATCHA', 'M002', 'Bột matcha', 'Vườn Trà', 'gói', 90, 5, 120000, 'Đá xay matcha'],
-            ['OREO', 'OR001', 'Bánh quy Oreo', 'Oreo', 'gói', 90, 16, 16000, 'Đá xay Oreo'],
+            ['OREO', 'OR001', 'Cookie Chocolate', 'Oreo', 'gói', 90, 16, 16000, 'Cookie Chocolate'],
             ['CARAMEL', 'CR001', 'Sốt caramel', 'Bếp Pha Chế', 'chai', 90, 7, 95000, 'Frappuccino caramel'],
             ['CAM', 'CAM001', 'Cam tươi', 'Vườn Trái Cây', 'kg', 5, 15, 35000, 'Nước ép cam'],
             ['TAO', 'TAO001', 'Táo tươi', 'Vườn Trái Cây', 'kg', 7, 12, 49000, 'Nước ép táo'],
@@ -60,7 +60,9 @@ class MenuIngredientSeeder extends Seeder
                 $note = 'Dùng cho: ' . $menuItems;
                 $oldNote = 'Lô mẫu, HSD minh họa. Thay theo nhãn lô thực tế. ' . $note;
                 if (!$existing) {
-                    $previous = Ingredient::where('name', $name)->whereIn('note', [$note, $oldNote])->first();
+                    $previous = Ingredient::where('name', $name)->whereIn('note', [$note, $oldNote])
+                        ->when(in_array($legacyCode, ['OREO', 'COOKIE'], true), fn ($query) => $query->where('unit', $unit))
+                        ->first();
                     if ($previous) {
                         $previous->update([
                             'note' => $note,
