@@ -3,8 +3,8 @@
 namespace App\Support;
 
 use App\Models\Ingredient;
-use App\Models\IngredientWithdrawal;
 use App\Models\Order;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -12,15 +12,33 @@ use Illuminate\Validation\ValidationException;
 
 class SnackInventory
 {
+    private const PORTION_UNITS = ['cái', 'phần'];
+
+    // Lưu cùng lần trừ kho, khi lô nguyên liệu đang được khóa.
+    public function transferForSale(Ingredient $lot, float $quantity): void
+    {
+        if (!in_array($lot->unit, self::PORTION_UNITS, true)) {
+            return;
+        }
+
+        $name = Str::slug($lot->name);
+        $matchesSnack = Product::whereHas('category', fn ($category) => $category->where('slug', 'banh-snack'))
+            ->pluck('name')->contains(fn ($productName) => Str::slug($productName) === $name);
+
+        if ($matchesSnack) {
+            $lot->sale_quantity += $quantity;
+        }
+    }
+
     public function menuStock(): Collection
     {
-        return $this->sellableLots()->get(['name', 'stock_quantity'])
+        return $this->sellableLots()->get(['name', 'sale_quantity'])
             ->groupBy(fn (Ingredient $lot) => Str::slug($lot->name))
-            ->map(fn ($lots) => (int) floor($lots->sum('stock_quantity')));
+            ->map(fn ($lots) => (int) floor(round($lots->sum('sale_quantity'), 2)));
     }
 
     // Gọi trong cùng transaction tạo đơn hoặc chuyển thanh toán sang paid.
-    public function deductSale(Order $order, ?int $staffId = null): void
+    public function deductSale(Order $order): void
     {
         $snacks = $order->items()->whereHas('product.category', fn ($category) => $category->where('slug', 'banh-snack'))
             ->with('product:id,name')->get()
@@ -31,7 +49,7 @@ class SnackInventory
         }
 
         $lotsByName = $this->sellableLots()
-            ->where('stock_quantity', '>', 0)
+            ->where('sale_quantity', '>', 0)
             ->orderBy('expiry_date')->orderBy('id')
             ->lockForUpdate()->get()
             ->groupBy(fn (Ingredient $lot) => Str::slug($lot->name));
@@ -40,27 +58,18 @@ class SnackInventory
             $lots = $lotsByName->get($name, collect());
             $remaining = (int) $items->sum('quantity');
 
-            if ($lots->sum('stock_quantity') < $remaining) {
+            if (round($lots->sum('sale_quantity'), 2) < $remaining) {
                 throw ValidationException::withMessages([
-                    'stock' => 'Kho không đủ số lượng cho món ' . $items->first()->product->name . '.',
+                    'stock' => 'Số lượng đã xuất bán không đủ cho món ' . $items->first()->product->name . '.',
                 ]);
             }
 
             foreach ($lots as $lot) {
-                $before = (float) $lot->stock_quantity;
+                $before = (float) $lot->sale_quantity;
                 $quantity = min($before, $remaining);
                 $after = round($before - $quantity, 2);
-                $lot->update(['stock_quantity' => $after, 'total_amount' => $after * $lot->unit_price]);
-                IngredientWithdrawal::create([
-                    'ingredient_id' => $lot->id,
-                    'ingredient_name' => $lot->name,
-                    'quantity' => $quantity,
-                    'unit' => $lot->unit,
-                    'stock_before' => $before,
-                    'stock_after' => $after,
-                    'note' => 'Bán theo đơn #' . $order->id,
-                    'created_by' => $staffId,
-                ]);
+                $lot->sale_quantity = $after;
+                $lot->save();
 
                 $remaining = round($remaining - $quantity, 2);
                 if ($remaining <= 0) {
@@ -72,7 +81,7 @@ class SnackInventory
 
     private function sellableLots(): Builder
     {
-        return Ingredient::whereIn('unit', ['cái', 'phần'])
+        return Ingredient::whereIn('unit', self::PORTION_UNITS)
             ->whereDate('expiry_date', '>=', now('Asia/Ho_Chi_Minh')->toDateString());
     }
 }

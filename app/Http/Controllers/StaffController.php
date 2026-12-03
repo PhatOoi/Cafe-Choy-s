@@ -237,7 +237,7 @@ class StaffController extends Controller
                 DB::transaction(function () use ($order) {
                     $paid = $order->payment()->where('status', 'pending')->update(['status' => 'paid', 'paid_at' => now()]);
                     if ($paid) {
-                        app(SnackInventory::class)->deductSale($order, Auth::id());
+                        app(SnackInventory::class)->deductSale($order);
                     }
                     $order->save();
                 });
@@ -294,7 +294,7 @@ class StaffController extends Controller
                     return;
                 }
 
-                app(SnackInventory::class)->deductSale($order, Auth::id());
+                app(SnackInventory::class)->deductSale($order);
 
                 if (in_array($order->status, ['pending', 'confirmed'], true)) {
                     $order->status = 'confirmed';
@@ -492,7 +492,7 @@ class StaffController extends Controller
                 'ref_code' => $paymentMethod === 'bank_transfer' && $qrNote !== '' ? $qrNote : null,
             ]);
 
-            app(SnackInventory::class)->deductSale($order, Auth::id());
+            app(SnackInventory::class)->deductSale($order);
 
             // Cập nhật điểm tích lũy cho khách: trừ điểm đã dùng, cộng điểm từ đơn mới.
             if ($customerUser) {

@@ -269,6 +269,9 @@
                                     $soldUnit = $product->category_slug === 'banh-snack' ? 'phần' : 'ly';
                                 @endphp
                                 <p class="card-cat" style="margin-top:8px;">Đã bán {{ number_format($product->total_sold) }} {{ $soldUnit }}</p>
+                                @if($product->category_slug === 'banh-snack')
+                                    <p class="snack-stock">Còn {{ number_format($snackStockByName->get(Str::slug($product->name), 0), 0, ',', '.') }} phần</p>
+                                @endif
 
                                 <div class="card-footer">
                                     <span class="card-price">

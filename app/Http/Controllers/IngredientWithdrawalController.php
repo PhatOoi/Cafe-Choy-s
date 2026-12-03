@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Ingredient;
 use App\Models\IngredientWithdrawal;
+use App\Support\SnackInventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -42,6 +43,9 @@ class IngredientWithdrawalController extends Controller
 
             $stockBefore = $ingredient->stock_quantity;
             $newQty = $stockBefore - $data['withdraw_quantity'];
+            if ($request->routeIs('staff.ingredient-withdrawals.store')) {
+                app(SnackInventory::class)->transferForSale($ingredient, (float) $data['withdraw_quantity']);
+            }
             $ingredient->update([
                 'stock_quantity' => $newQty,
                 'total_amount'   => $newQty * $ingredient->unit_price,

@@ -29,6 +29,7 @@ class Ingredient extends Model
 
     protected $casts = [
         'stock_quantity' => 'decimal:2',
+        'sale_quantity' => 'decimal:2',
         'received_date' => 'date',
         'minimum_quantity' => 'decimal:2',
         'manufacture_date' => 'date',

@@ -77,7 +77,7 @@
                         @if($product->description ?? false)
                             <p class="card-desc">{{ Str::limit($product->description, 65) }}</p>
                         @endif
-                        @if(!($isOffers ?? false) && $category->slug === 'banh-snack')
+                        @if($product->category->slug === 'banh-snack')
                             @php
                                 $stock = $snackStockByName->get(Str::slug($product->name), 0);
                             @endphp
