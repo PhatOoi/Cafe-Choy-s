@@ -13,6 +13,8 @@ use App\Models\WorkScheduleBoardLock;
 use App\Models\Overtime;
 use App\Support\DailyRevenueSnapshotService;
 use App\Support\LoyaltyPoints;
+use App\Support\SnackInventory;
+use Illuminate\Validation\ValidationException;
 use App\Models\WorkScheduleRegistration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -230,7 +232,21 @@ class StaffController extends Controller
             $order->assigned_staff_id = Auth::id();
         }
 
-        $order->save();
+        if ($nextStatus === 'delivered') {
+            try {
+                DB::transaction(function () use ($order) {
+                    $paid = $order->payment()->where('status', 'pending')->update(['status' => 'paid', 'paid_at' => now()]);
+                    if ($paid) {
+                        app(SnackInventory::class)->deductSale($order, Auth::id());
+                    }
+                    $order->save();
+                });
+            } catch (ValidationException $error) {
+                return back()->with('error', $error->errors()['stock'][0]);
+            }
+        } else {
+            $order->save();
+        }
 
         // Xử lý điểm tích lũy khi hủy đơn.
         if ($nextStatus === 'cancelled') {
@@ -245,13 +261,7 @@ class StaffController extends Controller
             }
 }
 
-        // Nếu giao thành công → cập nhật payment
         if ($nextStatus === 'delivered') {
-            $order->payment?->update([
-                'status'  => 'paid',
-                'paid_at' => now(),
-            ]);
-
             $this->syncDailyRevenueSnapshots();
         }
 
@@ -272,31 +282,37 @@ class StaffController extends Controller
         }
 
         // Cập nhật payment và order trong cùng transaction để tránh lệch trạng thái.
-        DB::transaction(function () use ($order) {
-            $updated = $order->payment()->where('status', '!=', 'paid')->update([
-                'status' => 'paid',
-                'paid_at' => now(),
-            ]);
+        try {
+            DB::transaction(function () use ($order) {
+                $order->user()->lockForUpdate()->first();
+                $updated = $order->payment()->where('status', '!=', 'paid')->update([
+                    'status' => 'paid',
+                    'paid_at' => now(),
+                ]);
 
-            if (!$updated) {
-                return;
-            }
+                if (!$updated) {
+                    return;
+                }
 
-            if (in_array($order->status, ['pending', 'confirmed'], true)) {
-                $order->status = 'confirmed';
-            }
+                app(SnackInventory::class)->deductSale($order, Auth::id());
 
-            if (!$order->assigned_staff_id) {
-                $order->assigned_staff_id = Auth::id();
-            }
+                if (in_array($order->status, ['pending', 'confirmed'], true)) {
+                    $order->status = 'confirmed';
+                }
 
-            $order->points_earned = LoyaltyPoints::earned((float) $order->total_price);
-            $order->save();
+                if (!$order->assigned_staff_id) {
+                    $order->assigned_staff_id = Auth::id();
+                }
 
-            $order->user()->increment('loyalty_points', $order->points_earned);
-            DB::table('carts')->where('user_id', $order->user_id)->delete();
-        });
+                $order->points_earned = LoyaltyPoints::earned((float) $order->total_price);
+                $order->save();
 
+                $order->user()->increment('loyalty_points', $order->points_earned);
+                DB::table('carts')->where('user_id', $order->user_id)->delete();
+            });
+        } catch (ValidationException $error) {
+            return back()->with('error', $error->errors()['stock'][0]);
+        }
         // Khi payment chuyển sang paid thì snapshot doanh thu cũng cần cập nhật.
         $this->syncDailyRevenueSnapshots();
 
@@ -475,6 +491,8 @@ class StaffController extends Controller
                 'paid_at'  => now(),
                 'ref_code' => $paymentMethod === 'bank_transfer' && $qrNote !== '' ? $qrNote : null,
             ]);
+
+            app(SnackInventory::class)->deductSale($order, Auth::id());
 
             // Cập nhật điểm tích lũy cho khách: trừ điểm đã dùng, cộng điểm từ đơn mới.
             if ($customerUser) {

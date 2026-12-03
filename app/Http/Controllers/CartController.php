@@ -16,6 +16,7 @@ use App\Support\DailyMenuOffers;
 use App\Support\BreakfastCombos;
 use App\Support\LoyaltyPoints;
 use App\Support\HolidaySurcharge;
+use App\Support\SnackInventory;
 
 // Controller xử lý toàn bộ nghiệp vụ giỏ hàng và checkout của khách.
 class CartController extends Controller
@@ -369,6 +370,10 @@ class CartController extends Controller
                     'paid_at' => null,
                     'ref_code' => null,
                 ], $paymentData));
+
+                if (($paymentData['status'] ?? null) === 'paid') {
+                    app(SnackInventory::class)->deductSale($order);
+                }
             }
 
             return $order;
