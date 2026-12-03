@@ -260,7 +260,6 @@
 								<div class="card">
 									<div class="card-body">
                                            <h5 class="card-title">Tổng Cộng</h5>
-                                           <div>Phụ thu ngày lễ{{ $holidaySurchargePercent ? ' (+' . $holidaySurchargePercent . '%)' : '' }} <strong class="checkout-holiday-fee">0đ</strong></div>
                                            <h3 class="text-danger" id="cart-total">{{ number_format($total) }} đ</h3>
                                            @auth
                                            @if($userPoints > 0)
@@ -280,10 +279,6 @@
                                                     </button>
                                                 </div>
                                                 <div class="modal-body">
-                                                    <div class="d-flex justify-content-between mb-2">
-                                                        <span>Phụ thu ngày lễ{{ $holidaySurchargePercent ? ' (+' . $holidaySurchargePercent . '%)' : '' }}</span>
-                                                        <strong class="checkout-holiday-fee">0đ</strong>
-                                                    </div>
                                                     @auth
                                                     @if($userPoints > 0)
                                                     {{-- Xác nhận dùng điểm --}}
