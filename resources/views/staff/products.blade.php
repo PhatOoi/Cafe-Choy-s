@@ -388,8 +388,12 @@
                     <a href="{{ route('staff.products.edit', $product) }}" class="btn-clear-filter">
                         <i class="fas fa-pen" aria-hidden="true"></i> Sửa
                     </a>
-                    @if($product->menu_stock === 0 && $product->status === 'available')
-                        <a href="{{ route('staff.ingredient-withdrawals.index') }}" class="btn-clear-filter">Xuất thêm</a>
+                    @if($product->menu_status === 'sold_out' && $product->status === 'available')
+                        @if($product->menu_stock === 0)
+                            <a href="{{ route('staff.ingredient-withdrawals.index') }}" class="btn-clear-filter">Xuất thêm</a>
+                        @else
+                            <span class="badge-unavailable">Cần bổ sung nguyên liệu</span>
+                        @endif
                     @else
                     <form method="POST" action="{{ route('staff.products.toggle', $product->id) }}" style="display:inline;">
                         @csrf

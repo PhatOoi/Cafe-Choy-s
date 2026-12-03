@@ -41,7 +41,7 @@ class DailyMenuOffers
 
             $drinkOffers = $drinks
                 ->mapWithKeys(fn (Product $product) => [
-                    $product->id => $expiryByIngredient->only($recipes[Str::slug($product->name)] ?? [])->min(),
+                    $product->id => $expiryByIngredient->only(collect($recipes[Str::slug($product->name)] ?? [])->flatten()->all())->min(),
                 ])
                 ->filter()
                 ->sort()

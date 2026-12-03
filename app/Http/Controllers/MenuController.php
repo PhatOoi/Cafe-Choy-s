@@ -8,6 +8,7 @@ use App\Models\Extra;
 use App\Models\Category;
 use App\Support\DailyMenuOffers;
 use App\Support\BreakfastCombos;
+use App\Support\MenuAvailability;
 use App\Support\SnackInventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 class MenuController extends Controller
 {
     // Nạp toàn bộ dữ liệu cần thiết cho trang menu và modal tùy chỉnh món.
-    public function index(DailyMenuOffers $offers, BreakfastCombos $breakfast, SnackInventory $snackInventory)
+    public function index(DailyMenuOffers $offers, BreakfastCombos $breakfast, SnackInventory $snackInventory, MenuAvailability $availability)
     {
         // Staff không thao tác bằng giao diện menu khách nên điều hướng về dashboard staff.
         if (auth()->check() && auth()->user()->isStaff()) {
@@ -60,13 +61,16 @@ class MenuController extends Controller
             ->limit(6)
             ->get();
 
-        $offerProducts = $categories->flatMap(function ($category) use ($offers) {
+        $offerProducts = $categories->flatMap(function ($category) use ($offers, $availability, $snackStockByName) {
             foreach ($category->products as $product) {
                 $product->setRelation('category', $category);
+                $product->inventory_sold_out = $category->slug === 'banh-snack'
+                    ? $snackStockByName->get(\Illuminate\Support\Str::slug($product->name), 0) === 0
+                    : $availability->soldOut($product->name, $category->slug);
                 $offers->applyToMenuItem($product);
             }
 
-            return $category->products->filter(fn ($product) => $product->offer_percent > 0);
+            return $category->products->filter(fn ($product) => !$product->inventory_sold_out && $product->offer_percent > 0);
         })->values();
 
         if ($offerProducts->isNotEmpty()) {
@@ -74,6 +78,7 @@ class MenuController extends Controller
         }
 
         foreach ($topProducts as $product) {
+            $product->inventory_sold_out = $availability->soldOut($product->name, $product->category_slug);
             $offers->applyToMenuItem($product);
         }
 

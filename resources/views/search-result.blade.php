@@ -238,7 +238,9 @@
                                         @include('components.menu-price')
                                     </span>
 
-                                    @auth
+                                    @if($product->inventory_sold_out)
+                                        <button type="button" class="btn-add-cart" disabled>Hết hàng</button>
+                                    @elseif(auth()->check())
                                         <button class="btn-add-cart" onclick='openModal(
                                                 {{ $product->id }},
                                                 @json($product->name),
@@ -260,7 +262,7 @@
                                         <button class="btn-add-cart" onclick="redirectLogin()">
                                             <span>Đăng nhập để mua</span>
                                         </button>
-                                    @endauth
+                                    @endif
                                 </div>
                             </div>
                         </div>

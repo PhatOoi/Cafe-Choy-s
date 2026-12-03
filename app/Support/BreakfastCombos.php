@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Cache;
 
 class BreakfastCombos
 {
+    public function __construct(private MenuAvailability $availability)
+    {
+    }
+
     public function today(): array
     {
         return once(function () {
@@ -44,7 +48,9 @@ class BreakfastCombos
             });
 
             $products = Product::where('status', 'available')->where('price', '>', 0)
-                ->whereIn('id', array_merge(...$pairs))->get()->keyBy('id');
+                ->whereIn('id', array_merge(...$pairs))->with('category:id,slug')->get()
+                ->reject(fn (Product $product) => $this->availability->soldOut($product->name, $product->category?->slug))
+                ->keyBy('id');
             $combos = [];
 
             foreach ($pairs as $index => [$drinkId, $breadId]) {

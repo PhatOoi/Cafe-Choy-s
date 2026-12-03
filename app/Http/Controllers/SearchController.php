@@ -9,10 +9,11 @@ use App\Models\Size;
 use App\Models\Extra;
 use App\Models\Category;
 use App\Support\DailyMenuOffers;
+use App\Support\MenuAvailability;
 
 class SearchController extends Controller
 {
-    public function index(Request $request, DailyMenuOffers $offers)
+    public function index(Request $request, DailyMenuOffers $offers, MenuAvailability $availability)
     {
         // Từ khóa tìm kiếm lấy từ query string trên thanh search.
         $q = $request->q;
@@ -33,6 +34,7 @@ class SearchController extends Controller
 
         foreach ($categories as $category) {
             foreach ($category->products as $product) {
+                $product->inventory_sold_out = $availability->soldOut($product->name, $category->slug);
                 $offers->applyToMenuItem($product);
             }
         }

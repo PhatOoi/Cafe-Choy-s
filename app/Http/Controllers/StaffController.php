@@ -14,6 +14,7 @@ use App\Models\Overtime;
 use App\Support\DailyRevenueSnapshotService;
 use App\Support\LoyaltyPoints;
 use App\Support\SnackInventory;
+use App\Support\MenuAvailability;
 use Illuminate\Validation\ValidationException;
 use App\Models\WorkScheduleRegistration;
 use Illuminate\Http\Request;
@@ -325,11 +326,13 @@ class StaffController extends Controller
 
     public function createInStoreOrder()
     {
+        $availability = app(MenuAvailability::class);
         // Nạp menu nhóm theo category để staff tạo đơn tại quán thuận tiện hơn.
         $products = Product::where('status', 'available')
             ->with('category')
             ->orderBy('category_id')
             ->get()
+            ->reject(fn (Product $product) => $availability->soldOut($product->name, $product->category?->slug))
             ->groupBy(fn($p) => $p->category->name ?? 'Khác');
 
         $sizes = \App\Models\Size::orderBy('extra_price')->get();
@@ -380,10 +383,14 @@ class StaffController extends Controller
         try {
             $totalPrice = 0;
             $orderItems = [];
+            $availability = app(MenuAvailability::class);
 
             // Chuẩn bị dữ liệu từng món, tính giá và dựng note option trước khi insert.
             foreach ($request->items as $item) {
-                $product = Product::findOrFail($item['product_id']);
+                $product = Product::with('category')->findOrFail($item['product_id']);
+                if ($availability->soldOut($product->name, $product->category?->slug)) {
+                    throw new \RuntimeException('Món ' . $product->name . ' đã hết hàng.');
+                }
                 $qty     = (int) $item['quantity'];
                 $sizeName = $item['size'] ?? 'S';
                 $size = \App\Models\Size::where('name', $sizeName)->first();
@@ -905,7 +912,7 @@ class StaffController extends Controller
     }
 
     // Danh sách tất cả sản phẩm để nhân viên xem và thay đổi trạng thái khóa/mở.
-    public function staffProducts(Request $request, SnackInventory $snackInventory)
+    public function staffProducts(Request $request, SnackInventory $snackInventory, MenuAvailability $availability)
     {
         $query = Product::with('category')->orderBy('category_id')->orderBy('name');
 
@@ -918,11 +925,15 @@ class StaffController extends Controller
         }
 
         $snackStockByName = $snackInventory->menuStock();
-        $products = $query->get()->each(function (Product $product) use ($snackStockByName) {
+        $products = $query->get()->each(function (Product $product) use ($snackStockByName, $availability) {
             $product->menu_stock = $product->category?->slug === 'banh-snack'
                 ? $snackStockByName->get(Str::slug($product->name), 0)
                 : null;
-            $product->menu_status = $product->menu_stock === 0 ? 'sold_out' : $product->status;
+            $inventorySoldOut = $product->menu_stock !== null
+                ? $product->menu_stock === 0
+                : $availability->soldOut($product->name, $product->category?->slug);
+
+            $product->menu_status = $inventorySoldOut ? 'sold_out' : $product->status;
         });
 
         if ($request->filled('status')) {

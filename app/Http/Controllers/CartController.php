@@ -17,6 +17,7 @@ use App\Support\BreakfastCombos;
 use App\Support\LoyaltyPoints;
 use App\Support\HolidaySurcharge;
 use App\Support\SnackInventory;
+use App\Support\MenuAvailability;
 
 // Controller xử lý toàn bộ nghiệp vụ giỏ hàng và checkout của khách.
 class CartController extends Controller
@@ -39,7 +40,7 @@ class CartController extends Controller
         return response()->json(['success' => false, 'pending_qr' => true, 'message' => self::WAIT_FOR_QR], 409);
     }
 
-    public function __construct(private DailyMenuOffers $offers, private BreakfastCombos $breakfast)
+    public function __construct(private DailyMenuOffers $offers, private BreakfastCombos $breakfast, private MenuAvailability $availability)
     {
     }
 
@@ -214,7 +215,7 @@ class CartController extends Controller
             }
 
             $product = $products->get($item['product_id'] ?? null);
-            if (!$product) {
+            if (!$product || $this->availability->soldOut($product->name, $product->category?->slug)) {
                 continue;
             }
 
@@ -408,6 +409,10 @@ class CartController extends Controller
                 'success' => false,
                 'message' => 'Product not found'
             ], 404);
+        }
+
+        if ($product->status === 'sold_out' || $this->availability->soldOut($product->name, $product->category?->slug)) {
+            return response()->json(['success' => false, 'message' => 'Món này đã hết hàng.'], 422);
         }
 
         // Chặn thêm vào giỏ nếu sản phẩm đang tạm ngưng.
