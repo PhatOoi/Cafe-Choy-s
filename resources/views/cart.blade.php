@@ -267,7 +267,7 @@
                                            @endif
                                            @endauth
                                            <button id="cart-checkout-button" class="btn btn-primary btn-block mt-3" type="button" onclick="openPaymentModal()" @if($hasPendingQrOrder) hidden @endif>Thanh Toán</button>
-                                           <p id="cart-qr-waiting" class="mt-3 mb-0 font-weight-bold" role="status" @unless($hasPendingQrOrder) hidden @endunless>Vui lòng đợi nhân viên xác nhận!</p>
+                                           <p id="cart-qr-waiting" class="mt-3 mb-0" role="status" @unless($hasPendingQrOrder) hidden @endunless>Vui lòng đợi nhân viên xác nhận!</p>
                                     </div>
                                     <!-- Modal chọn hình thức thanh toán -->
                                     <div class="modal fade" id="paymentMethodModal" tabindex="-1" role="dialog" aria-labelledby="paymentMethodModalLabel" aria-hidden="true">
@@ -1256,6 +1256,14 @@
     </footer>
 
 <style>
+    #cart-summary-section :is(.card-title, #cart-total, #cart-qr-waiting) {
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    #cart-qr-waiting {
+        font-weight: 500;
+    }
+
     #cart-checkout-button[hidden],
     #cart-qr-waiting[hidden] {
         display: none;
