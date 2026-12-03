@@ -50,7 +50,12 @@
 
         <div class="menu-grid">
             @foreach($group['products'] as $product)
-                @php $isUnavailable = $product->status !== 'available'; @endphp
+                @php
+                    $isSnack = $product->category->slug === 'banh-snack';
+                    $stock = $isSnack ? $snackStockByName->get(Str::slug($product->name), 0) : null;
+                    $isSoldOut = $isSnack && $stock === 0;
+                    $isUnavailable = $product->status !== 'available' || $isSoldOut;
+                @endphp
                 <div class="product-card{{ $isUnavailable ? ' product-card--unavailable' : '' }}">
                     <div class="card-image-wrap">
                         @php
@@ -77,10 +82,7 @@
                         @if($product->description ?? false)
                             <p class="card-desc">{{ Str::limit($product->description, 65) }}</p>
                         @endif
-                        @if($product->category->slug === 'banh-snack')
-                            @php
-                                $stock = $snackStockByName->get(Str::slug($product->name), 0);
-                            @endphp
+                        @if($isSnack)
                             <p class="snack-stock">Còn {{ number_format($stock, 0, ',', '.') }} phần</p>
                         @endif
                         <div class="card-footer">
@@ -96,7 +98,7 @@
                                 @if($isUnavailable)
                                     <button class="btn-add-cart btn-unavailable" disabled>
                                         <i class="fas fa-lock" style="font-size:12px;"></i>
-                                        <span>Đang cập nhật</span>
+                                        <span>{{ $isSoldOut ? 'Hết hàng' : 'Đang cập nhật' }}</span>
                                     </button>
                                 @else
                                     <button class="btn-add-cart" onclick='openModal(
@@ -121,7 +123,7 @@
                                 @if($isUnavailable)
                                     <button class="btn-add-cart btn-unavailable" disabled>
                                         <i class="fas fa-lock" style="font-size:12px;"></i>
-                                        <span>Đang cập nhật</span>
+                                        <span>{{ $isSoldOut ? 'Hết hàng' : 'Đang cập nhật' }}</span>
                                     </button>
                                 @else
                                     <button class="btn-add-cart" onclick="redirectLogin()">
