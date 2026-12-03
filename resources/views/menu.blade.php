@@ -247,7 +247,7 @@
                         @php
                             $isSnack = $product->category_slug === 'banh-snack';
                             $stock = $isSnack ? $snackStockByName->get(Str::slug($product->name), 0) : null;
-                            $isSoldOut = $isSnack && $stock === 0;
+                            $isSoldOut = $product->status === 'sold_out' || ($isSnack && $stock === 0);
                             $isUnavailable = $product->status !== 'available' || $isSoldOut;
                             $imageUrl = str_starts_with((string) $product->image_url, 'http')
                                 ? $product->image_url

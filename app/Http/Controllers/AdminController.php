@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductDeletionRequest;
 use App\Models\User;
 use App\Models\Category;
 use App\Models\Overtime;
@@ -174,7 +175,10 @@ class AdminController extends Controller
         $products   = $query->latest()->get();
         $categories = Category::orderBy('name')->get();
 
-        return view('admin.products.index', compact('products', 'categories'));
+        $deletionRequests = ProductDeletionRequest::where('status', 'pending')->whereHas('product')
+            ->with(['product:id,name', 'requester:id,name'])->oldest()->get();
+
+        return view('admin.products.index', compact('products', 'categories', 'deletionRequests'));
     }
 
     public function createProduct()
@@ -226,12 +230,13 @@ class AdminController extends Controller
         return redirect()->route('admin.products')->with('success', 'Thêm sản phẩm thành công!');
     }
 
-    public function editProduct($id)
+    public function editProduct(Request $request, $id)
     {
         // Nạp sản phẩm hiện tại và danh mục để admin chỉnh sửa.
         $product    = Product::findOrFail($id);
         $categories = Category::orderBy('name')->get();
-        return view('admin.products.edit', compact('product', 'categories'));
+        $isStaff = $request->routeIs('staff.*');
+        return view('admin.products.edit', compact('product', 'categories', 'isStaff'));
     }
 
     public function updateProduct(Request $request, $id)
@@ -244,7 +249,7 @@ class AdminController extends Controller
             'category_id' => 'required|exists:categories,id',
             'price'       => 'required|numeric|min:0',
             'description' => 'nullable|string',
-            'status'      => 'required|in:available,unavailable',
+            'status'      => 'required|in:available,unavailable,sold_out',
             'image'       => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ], [
             'name.unique' => 'Tên món này đã có trong menu.',
@@ -254,16 +259,8 @@ class AdminController extends Controller
 
         // ✅ Nếu upload ảnh mới
         if ($request->hasFile('image')) {
-            // Xóa ảnh cũ nếu là ảnh local
-            if ($product->image_url && !Str::startsWith($product->image_url, ['http://', 'https://'])) {
-                $oldPath = public_path('images/' . $product->image_url);
-                if (file_exists($oldPath)) {
-                    unlink($oldPath);
-                }
-            }
-
             // Lưu ảnh local mới
-            $imageName = time() . '.' . $request->image->extension();
+            $imageName = Str::uuid() . '.' . $request->image->extension();
             $request->image->move(public_path('images'), $imageName);
             $imagePath = $imageName;
         }
@@ -277,23 +274,17 @@ class AdminController extends Controller
             'image_url'   => $imagePath,
         ]);
 
-        return redirect()->route('admin.products')->with('success', 'Cập nhật sản phẩm thành công!');
+        return redirect()->route($request->routeIs('staff.*') ? 'staff.products' : 'admin.products')
+            ->with('success', 'Cập nhật sản phẩm thành công!');
     }
 
     public function destroyProduct($id)
     {
         $product = Product::findOrFail($id);
 
-        DB::transaction(function () use ($product) {
-            // Xóa dữ liệu phụ thuộc để tránh lỗi FK khi xóa sản phẩm.
-            DB::table('cart_items')->where('product_id', $product->id)->delete();
-            DB::table('order_items')->where('product_id', $product->id)->delete();
+        $product->delete();
 
-            // product_extras đã khai báo cascadeOnDelete theo product_id.
-            $product->delete();
-        });
-
-        return back()->with('success', 'Đã xóa sản phẩm khỏi hệ thống!');
+        return back()->with('success', 'Đã xóa sản phẩm khỏi menu.');
     }
 
     // ─── Quản lý danh mục ────────────────────────────────────────────────────
@@ -333,7 +324,7 @@ class AdminController extends Controller
     {
         // Chỉ cho phép xóa danh mục khi không còn sản phẩm phụ thuộc.
         $category = Category::findOrFail($id);
-        if ($category->products()->count() > 0) {
+        if ($category->products()->withTrashed()->exists()) {
             return back()->with('error', 'Không thể xóa danh mục đang có sản phẩm!');
         }
         $category->delete();

@@ -1,4 +1,4 @@
-@extends('admin.layout')
+@extends($isStaff ? 'staff.layout' : 'admin.layout')
 
 @section('title', 'Sửa sản phẩm')
 @section('page-title', 'Sửa sản phẩm')
@@ -10,18 +10,19 @@
     <div>
         <div class="page-header-title">Chỉnh sửa: {{ $product->name }}</div>
     </div>
-    <a href="{{ route('admin.products') }}" class="btn-outline-admin">
+    <a href="{{ route($isStaff ? 'staff.products' : 'admin.products') }}" class="{{ $isStaff ? 'btn-outline-staff' : 'btn-outline-admin' }}">
         <i class="fas fa-arrow-left"></i> Quay lại
     </a>
 </div>
 
-<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start;">
+<div class="row">
+    <div class="col-lg-8 mb-3">
     <div class="card">
         <div class="card-header">
             <div class="card-header-title"><i class="fas fa-pen" style="color:var(--primary);"></i> Thông tin sản phẩm</div>
         </div>
         <div class="card-body">
-           <form method="POST" action="{{ route('admin.products.update', $product->id) }}" enctype="multipart/form-data">
+           <form method="POST" action="{{ route($isStaff ? 'staff.products.update' : 'admin.products.update', $product->id) }}" enctype="multipart/form-data">
                 @csrf @method('PUT')
 
                 <div class="form-group">
@@ -45,7 +46,7 @@
                     <div class="form-group">
                         <label class="form-label">Giá bán (đ) <span style="color:#e11d48;">*</span></label>
                         <input type="number" name="price" class="form-control"
-                               value="{{ old('price', $product->price) }}" min="0" step="500" required>
+                               value="{{ old('price', $product->price) }}" min="0" step="0.01" required>
                     </div>
                 </div>
 
@@ -65,17 +66,19 @@
                     <select name="status" class="form-select">
                         <option value="available"   {{ old('status', $product->status) === 'available'   ? 'selected' : '' }}>✅ Đang bán</option>
                         <option value="unavailable" {{ old('status', $product->status) === 'unavailable' ? 'selected' : '' }}>⏸ Tạm ngưng</option>
+                        <option value="sold_out" {{ old('status', $product->status) === 'sold_out' ? 'selected' : '' }}>Hết món</option>
                     </select>
                 </div>
 
                 <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap;">
-                    <a href="{{ route('admin.products') }}" class="btn-outline-admin">Hủy</a>
-                    <button type="submit" class="btn-primary-admin">
+                    <a href="{{ route($isStaff ? 'staff.products' : 'admin.products') }}" class="{{ $isStaff ? 'btn-outline-staff' : 'btn-outline-admin' }}">Hủy</a>
+                    <button type="submit" class="{{ $isStaff ? 'btn-primary-staff' : 'btn-primary-admin' }}">
                         <i class="fas fa-save"></i> Lưu thay đổi
                     </button>
                 </div>
             </form>
 
+            @unless($isStaff)
             <form method="POST" action="{{ route('admin.products.destroy', $product->id) }}" style="margin-top:10px;">
                 @csrf @method('DELETE')
                 <button type="submit" class="btn-danger"
@@ -83,15 +86,18 @@
                     <i class="fas fa-trash"></i> Xóa sản phẩm
                 </button>
             </form>
+            @endunless
         </div>
     </div>
+    </div>
 
+    <div class="col-lg-4">
     <div class="card" style="position:sticky;top:80px;">
-        <div class="card-header"><div class="card-header-title"><i class="fas fa-eye" style="color:var(--primary);"></i> Preview</div></div>
+        <div class="card-header"><div class="card-header-title"><i class="fas fa-eye" style="color:var(--primary);"></i> Xem trước</div></div>
         <div class="card-body" style="text-align:center;">
             <div id="imgPreview" style="width:100%;height:160px;border-radius:12px;background:#f8f9fc;display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:12px;overflow:hidden;border:1px solid var(--border);">
                @if($product->image_url)
-                <img src="{{ asset('images/' . $product->image_url) }}" 
+                <img src="{{ Str::startsWith($product->image_url, ['http://', 'https://']) ? $product->image_url : asset('images/' . $product->image_url) }}"
                     style="width:100%;height:100%;object-fit:cover;">
                 @else
                 ☕
@@ -103,6 +109,7 @@
             </div>
             <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">{{ $product->category->name ?? '—' }}</div>
         </div>
+    </div>
     </div>
 </div>
 

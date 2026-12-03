@@ -196,6 +196,7 @@ class CartController extends Controller
             ->values();
 
         $products = Product::withoutSmoothies()->with('category')
+            ->where('status', '!=', 'sold_out')
             ->whereIn('id', $productIds)
             ->get()
             ->keyBy('id');

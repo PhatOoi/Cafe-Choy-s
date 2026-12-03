@@ -14,6 +14,7 @@ use App\Http\Controllers\StaffController;
 use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\OrderReviewController;
 use App\Http\Controllers\IngredientWithdrawalController;
+use App\Http\Controllers\ProductDeletionController;
 use App\Http\Controllers\ChatController;
 use Illuminate\Http\Request;
 
@@ -135,6 +136,9 @@ Route::prefix('staff')->name('staff.')->middleware(['auth','staff'])->group(func
     // Danh sách món — nhân viên xem và cập nhật trạng thái sản phẩm.
     Route::get('/products',              [StaffController::class, 'staffProducts'])->name('products');
     Route::patch('/products/{id}/toggle',[StaffController::class, 'toggleProductStatus'])->name('products.toggle');
+    Route::get('/products/{id}/edit', [AdminController::class, 'editProduct'])->name('products.edit');
+    Route::put('/products/{id}', [AdminController::class, 'updateProduct'])->name('products.update');
+    Route::post('/products/{id}/deletion-request', [ProductDeletionController::class, 'store'])->name('products.request-deletion');
 });
 
 // ── ADMIN ──────────────────────────────────────────────────────
@@ -167,6 +171,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth','admin'])->group(func
     Route::get('/products/{id}/edit', [AdminController::class, 'editProduct'])->name('products.edit');
     Route::put('/products/{id}',      [AdminController::class, 'updateProduct'])->name('products.update');
     Route::delete('/products/{id}',   [AdminController::class, 'destroyProduct'])->name('products.destroy');
+    Route::patch('/product-deletion-requests/{deletionRequest}', [ProductDeletionController::class, 'review'])->name('product-deletion-requests.review');
 
     // Danh mục
     Route::get('/categories',         [AdminController::class, 'categories'])->name('categories');

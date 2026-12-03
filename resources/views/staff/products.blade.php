@@ -1,7 +1,7 @@
 @extends('staff.layout')
 
-@section('title', 'Danh sách món')
-@section('page-title', 'Danh sách món')
+@section('title', 'Menu')
+@section('page-title', 'Menu')
 
 @section('content')
 
@@ -61,7 +61,7 @@
         background: #fff;
         border-radius: 14px;
         box-shadow: 0 2px 12px rgba(0,0,0,.06);
-        overflow: hidden;
+        overflow-x: auto;
     }
     .products-table {
         width: 100%;
@@ -300,7 +300,7 @@
     </div>
     <div class="summary-card">
         <div>
-            <div class="summary-label">Đã khóa</div>
+            <div class="summary-label">Ngừng bán / Hết món</div>
             <div class="summary-value" style="color:#888;">{{ $lockedCount }}</div>
         </div>
     </div>
@@ -321,7 +321,8 @@
         <select name="status">
             <option value="">Tất cả trạng thái</option>
             <option value="available"   {{ request('status') === 'available'   ? 'selected' : '' }}>Đang bán</option>
-            <option value="unavailable" {{ request('status') === 'unavailable' ? 'selected' : '' }}>Đã khóa</option>
+            <option value="unavailable" {{ request('status') === 'unavailable' ? 'selected' : '' }}>Tạm ngưng</option>
+            <option value="sold_out" {{ request('status') === 'sold_out' ? 'selected' : '' }}>Hết món</option>
         </select>
 
         <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Lọc</button>
@@ -377,21 +378,25 @@
                     @if($product->status === 'available')
                         <span class="badge-available"><i class="fas fa-circle" style="font-size:8px;"></i> Đang bán</span>
                     @else
-                        <span class="badge-unavailable"><i class="fas fa-lock" style="font-size:10px;"></i> Đang cập nhật</span>
+                        <span class="badge-unavailable">{{ $product->status === 'sold_out' ? 'Hết món' : 'Tạm ngưng' }}</span>
                     @endif
                 </td>
                 <td style="text-align:center;">
+                    <a href="{{ route('staff.products.edit', $product) }}" class="btn-clear-filter">
+                        <i class="fas fa-pen" aria-hidden="true"></i> Sửa
+                    </a>
                     <form method="POST" action="{{ route('staff.products.toggle', $product->id) }}" style="display:inline;">
                         @csrf
                         @method('PATCH')
+                        <input type="hidden" name="status" value="{{ $product->status === 'available' ? 'sold_out' : 'available' }}">
                         @if($product->status === 'available')
                             <button type="submit" class="btn-toggle-off"
-                                    data-confirm-title="Khóa món {{ $product->name }}?"
+                                    data-confirm-title="Đánh dấu hết món {{ $product->name }}?"
                                     data-confirm-message="Món sẽ không thể đặt hàng cho đến khi mở lại."
-                                    data-confirm-ok="Khóa"
+                                    data-confirm-ok="Hết món"
                                     data-confirm-cancel="Hủy"
                                     onclick="return openProductConfirm(event, this)">
-                                <i class="fas fa-lock"></i> Khóa món
+                                <i class="fas fa-lock"></i> Hết món
                             </button>
                         @else
                             <button type="submit" class="btn-toggle-on"
@@ -404,6 +409,20 @@
                             </button>
                         @endif
                     </form>
+                    @if($pendingDeletions->has($product->id))
+                        <span class="badge-unavailable">Chờ duyệt xóa</span>
+                    @else
+                        <form method="POST" action="{{ route('staff.products.request-deletion', $product) }}" style="display:inline;">
+                            @csrf
+                            <button type="submit" class="btn-clear-filter"
+                                    data-confirm-title="Yêu cầu xóa {{ $product->name }}?"
+                                    data-confirm-message="Món sẽ được xóa khỏi menu sau khi quản lý duyệt."
+                                    data-confirm-ok="Gửi yêu cầu"
+                                    onclick="return openProductConfirm(event, this)">
+                                <i class="fas fa-trash" aria-hidden="true"></i> Yêu cầu xóa
+                            </button>
+                        </form>
+                    @endif
                 </td>
             </tr>
             @empty

@@ -53,7 +53,7 @@
                 @php
                     $isSnack = $product->category->slug === 'banh-snack';
                     $stock = $isSnack ? $snackStockByName->get(Str::slug($product->name), 0) : null;
-                    $isSoldOut = $isSnack && $stock === 0;
+                    $isSoldOut = $product->status === 'sold_out' || ($isSnack && $stock === 0);
                     $isUnavailable = $product->status !== 'available' || $isSoldOut;
                 @endphp
                 <div class="product-card{{ $isUnavailable ? ' product-card--unavailable' : '' }}">

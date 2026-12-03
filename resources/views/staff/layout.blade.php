@@ -369,8 +369,8 @@
             <i class="fas fa-box-open"></i> Xuất kho
         </a>
         <a href="{{ route('staff.products') }}"
-           class="sidebar-link {{ request()->routeIs('staff.products') ? 'active' : '' }}">
-            <i class="fas fa-utensils"></i> Danh sách món
+           class="sidebar-link {{ request()->routeIs('staff.products', 'staff.products.*') ? 'active' : '' }}">
+            <i class="fas fa-utensils"></i> Menu
         </a>
 
         <div class="nav-section-label">Hỗ trợ</div>

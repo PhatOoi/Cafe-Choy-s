@@ -345,7 +345,10 @@ class StaffController extends Controller
         // Validate payload đơn tại quán gồm danh sách món và thông tin thanh toán.
         $request->validate([
             'items'           => 'required|array|min:1',
-            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.product_id' => [
+                'required',
+                Rule::exists('products', 'id')->where('status', 'available')->whereNull('deleted_at'),
+            ],
             'items.*.quantity'   => 'required|integer|min:1',
             'items.*.size'       => 'nullable|string|max:10',
             'items.*.sugar'      => 'nullable|string|max:50',
@@ -358,6 +361,8 @@ class StaffController extends Controller
             'note'               => 'nullable|string|max:500',
             'customer_phone'     => 'nullable|string|max:20',
             'use_points'         => 'nullable|boolean',
+        ], [
+            'items.*.product_id.exists' => 'Món đã hết hoặc không còn mở bán.',
         ]);
 
         // Tra cứu khách hàng theo SĐT nếu staff có nhập để gắn đơn vào tài khoản khách.
@@ -918,17 +923,20 @@ class StaffController extends Controller
         $products   = $query->get();
         $categories = \App\Models\Category::orderBy('sort_order')->get();
 
-        return view('staff.products', compact('products', 'categories'));
+        $pendingDeletions = \App\Models\ProductDeletionRequest::where('status', 'pending')
+            ->whereIn('product_id', $products->modelKeys())->pluck('id', 'product_id');
+
+        return view('staff.products', compact('products', 'categories', 'pendingDeletions'));
     }
 
-    // Nhân viên bật/tắt trạng thái sản phẩm (available ↔ unavailable).
-    public function toggleProductStatus($id)
+    public function toggleProductStatus(Request $request, $id)
     {
+        $data = $request->validate(['status' => 'required|in:available,sold_out']);
         $product = Product::findOrFail($id);
-        $product->status = $product->status === 'available' ? 'unavailable' : 'available';
+        $product->status = $data['status'];
         $product->save();
 
-        $label = $product->status === 'available' ? 'Đã mở bán' : 'Đã khóa';
+        $label = $product->status === 'available' ? 'Đã mở bán' : 'Đã đánh dấu hết món';
         return back()->with('success', "{$product->name}: {$label}.");
     }
 }

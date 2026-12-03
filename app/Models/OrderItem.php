@@ -38,7 +38,7 @@ class OrderItem extends Model
     // Sản phẩm gốc của dòng đơn hàng.
     public function product()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class)->withTrashed();
     }
 
     // Các extra/topping đã áp cho item này, đọc qua bảng order_item_extras.

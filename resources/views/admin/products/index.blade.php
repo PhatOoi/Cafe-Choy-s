@@ -16,6 +16,44 @@
     </a>
 </div>
 
+@if($deletionRequests->isNotEmpty())
+    <section class="card mb-3" aria-labelledby="product-deletion-title">
+        <div class="card-header">
+            <h2 class="card-header-title" id="product-deletion-title">Yêu cầu xóa món</h2>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Món</th>
+                        <th scope="col">Người yêu cầu</th>
+                        <th scope="col">Thời gian</th>
+                        <th scope="col">Xử lý</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($deletionRequests as $deletionRequest)
+                        <tr>
+                            <td>{{ $deletionRequest->product->name }}</td>
+                            <td>{{ $deletionRequest->requester?->name ?? 'Không có thông tin' }}</td>
+                            <td>{{ $deletionRequest->created_at->copy()->setTimezone('Asia/Ho_Chi_Minh')->format('H:i d/m/Y') }}</td>
+                            <td>
+                                <form method="POST" action="{{ route('admin.product-deletion-requests.review', $deletionRequest) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" name="decision" value="approved" class="btn-primary-admin btn-sm"
+                                            onclick="return confirm('Duyệt xóa món khỏi menu?')">Duyệt xóa</button>
+                                    <button type="submit" name="decision" value="rejected" class="btn-outline-admin btn-sm">Từ chối</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
+@endif
+
 <div class="card">
     <form method="GET" action="{{ route('admin.products') }}">
         <div class="filter-bar">
@@ -36,6 +74,7 @@
                 <option value="">Tất cả trạng thái</option>
                 <option value="available"   {{ request('status') === 'available'   ? 'selected' : '' }}>✅ Đang bán</option>
                 <option value="unavailable" {{ request('status') === 'unavailable' ? 'selected' : '' }}>⏸ Tạm ngưng</option>
+                <option value="sold_out" {{ request('status') === 'sold_out' ? 'selected' : '' }}>Hết món</option>
             </select>
 
             <button type="submit" class="btn-primary-admin btn-sm">
@@ -93,7 +132,11 @@
                     </td>
                     <td>
                         <span class="badge {{ $product->status === 'available' ? 'badge-active' : 'badge-inactive' }}">
-                            {{ $product->status === 'available' ? '✅ Đang bán' : '⏸ Tạm ngưng' }}
+                            {{ match($product->status) {
+                                'available' => '✅ Đang bán',
+                                'sold_out' => 'Hết món',
+                                default => '⏸ Tạm ngưng',
+                            } }}
                         </span>
                     </td>
                     <td>
