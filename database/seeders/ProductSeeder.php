@@ -101,7 +101,7 @@ class ProductSeeder extends Seeder
             ['category_id' => $categoryIds['banh-snack'], 'name' => 'Bánh Mì Bơ Tỏi', 'description' => 'Giòn thơm', 'price' => 20000, 'stock' => 30, 'status' => 'available', 'image_url' => 'banhmi.jpg', 'created_at' => now()],
             ['category_id' => $categoryIds['banh-snack'], 'name' => 'Tiramisu', 'description' => 'Bánh Ý', 'price' => 45000, 'stock' => 20, 'status' => 'available', 'image_url' => 'tiramisu.jpg', 'created_at' => now()],
             ['category_id' => $categoryIds['banh-snack'], 'name' => 'Cheesecake', 'description' => 'Bánh phô mai', 'price' => 45000, 'stock' => 20, 'status' => 'available', 'image_url' => 'cheesecake.jpg', 'created_at' => now()],
-            ['category_id' => $categoryIds['banh-snack'], 'name' => 'Donut', 'description' => 'Bánh vòng', 'price' => 22000, 'stock' => 30, 'status' => 'available', 'image_url' => 'donut-glazed.jpg', 'created_at' => now()],
+            ['category_id' => $categoryIds['banh-snack'], 'name' => 'Donut', 'description' => 'Bánh vòng', 'price' => 22000, 'stock' => 30, 'status' => 'available', 'image_url' => 'donut.jpg', 'created_at' => now()],
         ];
 
         foreach ($products as $product) {
