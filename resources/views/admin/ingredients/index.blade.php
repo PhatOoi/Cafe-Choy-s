@@ -485,7 +485,7 @@
     <div class="card-header">
         <div>
             <div class="card-header-title"><i class="fas fa-clock-rotate-left" style="color:#7c3aed;"></i> Lịch sử xuất kho</div>
-            <p class="schedule-table-note">100 lần xuất kho gần nhất.</p>
+            <p class="schedule-table-note">100 lần xuất kho gần nhất, bao gồm các lần xuất của nhân viên.</p>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
             <input id="logSearch" type="text" class="inventory-field" placeholder="Lọc theo tên..." style="width:200px;height:36px;" autocomplete="off">
@@ -511,7 +511,12 @@
                         @php $low = $log->stock_after <= 5 && $log->stock_after > 0; @endphp
                         <tr class="log-row" data-name="{{ strtolower($log->ingredient_name) }}">
                             <td style="color:#94a3b8;font-size:12px;">{{ $loop->iteration }}</td>
-                            <td><div class="staff-cell-name">{{ $log->ingredient_name }}</div></td>
+                            <td>
+                                <div class="staff-cell-name">{{ $log->ingredient_name }}</div>
+                                @if($log->ingredient?->lot_number)
+                                    <div class="staff-cell-sub">Lô {{ $log->ingredient->lot_number }}</div>
+                                @endif
+                            </td>
                             <td style="font-weight:700;color:#d97706;">{{ rtrim(rtrim(number_format($log->quantity, 2, ',', '.'), '0'), ',') }}</td>
                             <td>{{ $log->unit }}</td>
                             <td>{{ rtrim(rtrim(number_format($log->stock_before, 2, ',', '.'), '0'), ',') }}</td>

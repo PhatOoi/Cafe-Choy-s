@@ -13,6 +13,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\OrderReviewController;
+use App\Http\Controllers\IngredientWithdrawalController;
 use App\Http\Controllers\ChatController;
 use Illuminate\Http\Request;
 
@@ -100,6 +101,8 @@ Route::middleware(['auth'])->group(function () {
 // ── STAFF ─────────────────────────────────────────────────────
 // Khu vực vận hành cho staff/admin: xử lý đơn, tạo đơn tại quán, doanh thu, nhắc việc.
 Route::prefix('staff')->name('staff.')->middleware(['auth','staff'])->group(function () {
+    Route::get('/ingredient-withdrawals', [IngredientWithdrawalController::class, 'index'])->name('ingredient-withdrawals.index');
+    Route::post('/ingredient-withdrawals/{id}', [IngredientWithdrawalController::class, 'store'])->name('ingredient-withdrawals.store');
     Route::get('/reviews', [OrderReviewController::class, 'index'])->name('reviews.index');
     Route::get('/',        [StaffController::class, 'dashboard'])->name('dashboard');
     Route::get('/work-schedules', [StaffController::class, 'workSchedules'])->name('work-schedules.index');
@@ -174,7 +177,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth','admin'])->group(func
     // Kho nguyên liệu
     Route::get('/ingredients', [AdminController::class, 'ingredients'])->name('ingredients');
     Route::post('/ingredients', [AdminController::class, 'storeIngredient'])->name('ingredients.store');
-    Route::post('/ingredients/{id}/withdraw', [AdminController::class, 'withdrawIngredient'])->name('ingredients.withdraw');
+    Route::post('/ingredients/{id}/withdraw', [IngredientWithdrawalController::class, 'store'])->name('ingredients.withdraw');
     Route::put('/ingredients/{id}', [AdminController::class, 'updateIngredient'])->name('ingredients.update');
     Route::delete('/ingredients/{id}', [AdminController::class, 'destroyIngredient'])->name('ingredients.destroy');
 

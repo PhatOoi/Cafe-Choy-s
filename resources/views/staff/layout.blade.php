@@ -364,6 +364,10 @@
         </a>
 
         <div class="nav-section-label">Quản lý món</div>
+        <a href="{{ route('staff.ingredient-withdrawals.index') }}"
+           class="sidebar-link {{ request()->routeIs('staff.ingredient-withdrawals.*') ? 'active' : '' }}">
+            <i class="fas fa-box-open"></i> Xuất kho
+        </a>
         <a href="{{ route('staff.products') }}"
            class="sidebar-link {{ request()->routeIs('staff.products') ? 'active' : '' }}">
             <i class="fas fa-utensils"></i> Danh sách món

@@ -385,8 +385,9 @@ class AdminController extends Controller
                 ->sortBy('expiry_date');
         }
 
-        $withdrawalLogs = IngredientWithdrawal::with('creator')
+        $withdrawalLogs = IngredientWithdrawal::with(['creator', 'ingredient'])
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->limit(100)
             ->get();
 
@@ -444,50 +445,6 @@ class AdminController extends Controller
         $ingredient->delete();
 
         return back()->with('success', 'Đã xóa nguyên liệu khỏi kho.');
-    }
-
-    public function withdrawIngredient(Request $request, $id)
-    {
-        return DB::transaction(function () use ($request, $id) {
-            $ingredient = Ingredient::lockForUpdate()->findOrFail($id);
-
-            $data = $request->validate([
-                'withdraw_quantity' => [
-                    'required',
-                    'numeric',
-                    'min:0.01',
-                    function ($attribute, $value, $fail) use ($ingredient) {
-                        if ($value > $ingredient->stock_quantity) {
-                            $fail('Số lượng lấy ra (' . $value . ') vượt quá tồn kho (' . $ingredient->stock_quantity . ' ' . $ingredient->unit . ').');
-                        }
-                    },
-                ],
-            ]);
-
-            $newQty = $ingredient->stock_quantity - $data['withdraw_quantity'];
-            $ingredient->update([
-                'stock_quantity' => $newQty,
-                'total_amount'   => $newQty * $ingredient->unit_price,
-            ]);
-
-            IngredientWithdrawal::create([
-                'ingredient_id'   => $ingredient->id,
-                'ingredient_name' => $ingredient->name,
-                'quantity'        => $data['withdraw_quantity'],
-                'unit'            => $ingredient->unit,
-                'stock_before'    => $ingredient->stock_quantity + $data['withdraw_quantity'],
-                'stock_after'     => $newQty,
-                'note'            => $request->input('note'),
-                'created_by'      => auth()->id(),
-            ]);
-
-            $msg = 'Đã lấy ' . rtrim(rtrim(number_format($data['withdraw_quantity'], 2, ',', '.'), '0'), ',')
-                 . ' ' . $ingredient->unit . ' — ' . $ingredient->name
-                 . '. Còn lại: ' . rtrim(rtrim(number_format($newQty, 2, ',', '.'), '0'), ',')
-                 . ' ' . $ingredient->unit . '.';
-
-            return back()->with('withdraw_success', $msg);
-        });
     }
 
     // ─── Quản lý nhân viên & người dùng ──────────────────────────────────────
