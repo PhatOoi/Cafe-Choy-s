@@ -52,8 +52,14 @@ class MenuIngredientSeeder extends Seeder
         DB::transaction(function () use ($items, $sampleDate) {
             foreach ($items as [$legacyCode, $lotNumber, $name, $unit, $days, $menuItems]) {
                 $existing = Ingredient::where('lot_number', 'MAU-MENU-' . $legacyCode)->first();
-                if (!$existing && Ingredient::where('name', $name)->where('note', 'like', 'Lô mẫu, HSD minh họa.%')->exists()) {
-                    continue;
+                $note = 'Dùng cho: ' . $menuItems;
+                $oldNote = 'Lô mẫu, HSD minh họa. Thay theo nhãn lô thực tế. ' . $note;
+                if (!$existing) {
+                    $previous = Ingredient::where('name', $name)->whereIn('note', [$note, $oldNote])->first();
+                    if ($previous) {
+                        $previous->update(['note' => $note]);
+                        continue;
+                    }
                 }
 
                 $prefix = substr($lotNumber, 0, -3);
@@ -63,7 +69,10 @@ class MenuIngredientSeeder extends Seeder
                 }
 
                 if ($existing) {
-                    $existing->update(['lot_number' => $lotNumber]);
+                    $existing->update([
+                        'lot_number' => $lotNumber,
+                        'note' => $existing->note === $oldNote ? $note : $existing->note,
+                    ]);
                     continue;
                 }
 
@@ -79,7 +88,7 @@ class MenuIngredientSeeder extends Seeder
                     'received_date' => $sampleDate->toDateString(),
                     'expiry_date' => $sampleDate->copy()->addDays($days)->toDateString(),
                     'is_active' => false,
-                    'note' => 'Lô mẫu, HSD minh họa. Thay theo nhãn lô thực tế. Dùng cho: ' . $menuItems,
+                    'note' => $note,
                 ]);
             }
         });
