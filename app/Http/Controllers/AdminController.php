@@ -188,13 +188,15 @@ class AdminController extends Controller
     {
         // Validate dữ liệu đầu vào của form tạo sản phẩm.
         $request->validate([
-            'name'        => 'required|string|max:200',
+            'name'        => 'required|string|max:200|unique:products,name',
             'category_id' => 'required|exists:categories,id',
             'price'       => 'required|numeric|min:0',
             'description' => 'nullable|string',
             'status'      => 'required|in:available,unavailable',
             'image'       => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'image_url'   => 'nullable|url|max:500',
+        ], [
+            'name.unique' => 'Tên món này đã có trong menu.',
         ]);
 
         $imagePath = null;
@@ -238,12 +240,14 @@ class AdminController extends Controller
         $product = Product::findOrFail($id);
 
         $request->validate([
-            'name'        => 'required|string|max:200',
+            'name'        => ['required', 'string', 'max:200', Rule::unique('products', 'name')->ignore($product)],
             'category_id' => 'required|exists:categories,id',
             'price'       => 'required|numeric|min:0',
             'description' => 'nullable|string',
             'status'      => 'required|in:available,unavailable',
             'image'       => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ], [
+            'name.unique' => 'Tên món này đã có trong menu.',
         ]);
 
         $imagePath = $product->image_url;

@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use App\Models\Size;
 use App\Models\Extra;
 use App\Models\Category;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -51,10 +52,12 @@ class ProductController extends Controller
     {
         // Validate dữ liệu cơ bản.
         $request->validate([
-            'name' => 'required',
+            'name' => 'required|string|max:200|unique:products,name',
             'price' => 'required|numeric',
             'category_id' => 'required',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ], [
+            'name.unique' => 'Tên món này đã có trong menu.',
         ]);
 
         $imagePath = null;
@@ -89,10 +92,12 @@ class ProductController extends Controller
         $product = Product::findOrFail($id);
 
         $request->validate([
-            'name' => 'required',
+            'name' => ['required', 'string', 'max:200', Rule::unique('products', 'name')->ignore($product)],
             'price' => 'required|numeric',
             'category_id' => 'required',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ], [
+            'name.unique' => 'Tên món này đã có trong menu.',
         ]);
 
         $imagePath = $product->image_url;
