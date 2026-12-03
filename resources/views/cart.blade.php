@@ -28,7 +28,7 @@
 
 <body class="customer-page-cart">
     @php
-        $hasPendingQrOrder = session()->has('pending_qr_order_id');
+        $hasPendingQrOrder = $pendingQrOrderId !== null;
         $initialCartTotal = collect($cart)->sum(fn ($item) => ((float) ($item['price'] ?? 0)) * ((int) ($item['qty'] ?? 0)));
     @endphp
     <script>
@@ -248,7 +248,7 @@
 						</table>
 					</div>
 					
-					@if(count($cart) > 0)
+					@if(count($cart) > 0 || $hasPendingQrOrder)
                         @php
                             $total = 0;
                             foreach($cart as $item) {
@@ -266,7 +266,8 @@
                                            <div id="points-discount-row" style="display:none;margin-top:6px;font-size:13px;color:#27ae60;font-weight:600;">  − <span id="points-discount-amount">0</span>đ giảm từ điểm</div>
                                            @endif
                                            @endauth
-                                           <button class="btn btn-primary btn-block mt-3" type="button" onclick="openPaymentModal()">Thanh Toán</button>
+                                           <button id="cart-checkout-button" class="btn btn-primary btn-block mt-3" type="button" onclick="openPaymentModal()" @if($hasPendingQrOrder) hidden @endif>Thanh Toán</button>
+                                           <p id="cart-qr-waiting" class="mt-3 mb-0 font-weight-bold" role="status" @unless($hasPendingQrOrder) hidden @endunless>Vui lòng đợi nhân viên xác nhận!</p>
                                     </div>
                                     <!-- Modal chọn hình thức thanh toán -->
                                     <div class="modal fade" id="paymentMethodModal" tabindex="-1" role="dialog" aria-labelledby="paymentMethodModalLabel" aria-hidden="true">
@@ -471,6 +472,7 @@
                                     }
 
                                     function openPaymentModal() {
+                                        if (window.hasPendingQrOrder) return;
                                         if (getCartEntries(window.currentCartState).length === 0) {
                                             showToast('Giỏ hàng đang trống.');
                                             return;
@@ -743,7 +745,7 @@
                                         var summarySection = document.getElementById('cart-summary-section');
 
                                         if (summarySection) {
-                                            summarySection.style.display = hasItems ? '' : 'none';
+                                            summarySection.style.display = hasItems || window.hasPendingQrOrder ? '' : 'none';
                                         }
 
                                         if (!hasItems && window.jQuery) {
@@ -1027,13 +1029,23 @@
                                                     }, 900);
                                                 } else if (!data.has_pending_qr) {
                                                     stopQrStatusPolling();
+                                                    window.location.reload();
                                                 }
                                             })
                                             .catch(function() {});
                                         }, 3000);
                                     }
 
+                                    function waitForQrConfirmation() {
+                                        window.hasPendingQrOrder = true;
+                                        document.getElementById('cart-checkout-button').hidden = true;
+                                        document.getElementById('cart-qr-waiting').hidden = false;
+                                        $('#paymentMethodModal, #qrPaymentModal, #billModal').modal('hide');
+                                        startQrStatusPolling();
+                                    }
+
                                     function confirmPayment() {
+                                        if (window.hasPendingQrOrder) return;
                                         primePaymentAudio();
 
                                         fetch('/cart/checkout/qr', {
@@ -1053,14 +1065,13 @@
                                         })
                                         .then(function(data) {
                                             if (!data.success) {
+                                                if (data.pending_qr) waitForQrConfirmation();
                                                 showToast(data.message || 'Không thể gửi xác nhận thanh toán.');
                                                 return;
                                             }
 
-                                            $('#qrPaymentModal').modal('hide');
                                             syncCartCount(data.cart_count);
-                                            window.hasPendingQrOrder = true;
-                                            startQrStatusPolling();
+                                            waitForQrConfirmation();
 
                                             setTimeout(function() {
                                                 playPaymentSuccessSound();
@@ -1074,15 +1085,19 @@
 
                                     // Tiền mặt mở bill xác nhận trước, còn API checkout chỉ được gọi ở bước cuối.
                                     function handleCashPayment() {
+                                        if (window.hasPendingQrOrder) return;
                                         if (getCartEntries(window.currentCartState).length === 0) {
                                             showToast('Giỏ hàng đang trống.');
                                             return;
                                         }
 
                                         $('#paymentMethodModal').modal('hide');
-                                        setTimeout(function() { $('#billModal').modal('show'); }, 400);
+                                        setTimeout(function() {
+                                            if (!window.hasPendingQrOrder) $('#billModal').modal('show');
+                                        }, 400);
                                     }
                                     function confirmCashPayment() {
+                                        if (window.hasPendingQrOrder) return;
                                         primePaymentAudio();
                                         fetch('/cart/checkout/cash', {
                                             method: 'POST',
@@ -1097,6 +1112,7 @@
                                         })
                                         .then(function(data) {
                                             if (!data.success) {
+                                                if (data.pending_qr) waitForQrConfirmation();
                                                 showToast(data.message || 'Không thể thanh toán.');
                                                 return;
                                             }
@@ -1119,6 +1135,7 @@
 
                                     // QR modal luôn lấy tổng tiền mới nhất từ currentCartState đã được sync ở trên.
                                     function showQRModal() {
+                                        if (window.hasPendingQrOrder) return;
                                         if (getCartEntries(window.currentCartState).length === 0) {
                                             showToast('Giỏ hàng đang trống.');
                                             return;
@@ -1128,7 +1145,9 @@
                                         syncPaymentSummary(window.currentCartState || {}, window.currentCartTotal || 0);
 
                                         $('#paymentMethodModal').modal('hide');
-                                        setTimeout(function() { $('#qrPaymentModal').modal('show'); }, 400);
+                                        setTimeout(function() {
+                                            if (!window.hasPendingQrOrder) $('#qrPaymentModal').modal('show');
+                                        }, 400);
                                     }
                                     // Hiển thị ngày giờ và mã hóa đơn trong bill
                                     document.addEventListener('DOMContentLoaded', function() {
@@ -1237,6 +1256,11 @@
     </footer>
 
 <style>
+    #cart-checkout-button[hidden],
+    #cart-qr-waiting[hidden] {
+        display: none;
+    }
+
      .footer-grid {
             display: grid;
             grid-template-columns: 2fr 1fr 1fr 1fr;

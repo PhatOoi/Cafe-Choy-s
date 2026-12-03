@@ -20,6 +20,24 @@ use App\Support\HolidaySurcharge;
 // Controller xử lý toàn bộ nghiệp vụ giỏ hàng và checkout của khách.
 class CartController extends Controller
 {
+    private const WAIT_FOR_QR = 'Vui lòng đợi nhân viên xác nhận!';
+
+    private function pendingQrOrderId(int $userId): ?int
+    {
+        return Order::where('user_id', $userId)
+            ->whereNotIn('status', ['cancelled', 'failed'])
+            ->whereHas('payment', fn ($payment) => $payment->where('method', 'bank_transfer')->where('status', 'pending'))
+            ->latest('id')
+            ->value('id');
+    }
+
+    private function pendingQrCheckoutResponse(int $orderId)
+    {
+        session()->put('pending_qr_order_id', $orderId);
+
+        return response()->json(['success' => false, 'pending_qr' => true, 'message' => self::WAIT_FOR_QR], 409);
+    }
+
     public function __construct(private DailyMenuOffers $offers, private BreakfastCombos $breakfast)
     {
     }
@@ -368,7 +386,7 @@ class CartController extends Controller
             ], 401);
         }
 
-        if ($request->boolean('buy_now') && session()->has('pending_qr_order_id')) {
+        if ($request->boolean('buy_now') && $this->pendingQrOrderId(auth()->id())) {
             return response()->json([
                 'success' => false,
                 'pending_qr' => true,
@@ -484,11 +502,15 @@ class CartController extends Controller
         $cartCount = $this->getCartCount($cart);
         $total = $this->calculateCartTotal($cart);
         $userPoints = auth()->check() ? (int) auth()->user()->loyalty_points : 0;
-        $nextOrderNumber = ((int) Order::max('id')) + 1;
+        $pendingQrOrderId = $this->pendingQrOrderId(auth()->id());
+        if ($pendingQrOrderId) {
+            session()->put('pending_qr_order_id', $pendingQrOrderId);
+        }
+        $nextOrderNumber = $pendingQrOrderId ?? (((int) Order::max('id')) + 1);
 
         $holidaySurchargePercent = HolidaySurcharge::percentToday();
 
-        return view('cart', compact('cart', 'cartCount', 'total', 'userPoints', 'nextOrderNumber', 'holidaySurchargePercent'));
+        return view('cart', compact('cart', 'cartCount', 'total', 'userPoints', 'nextOrderNumber', 'holidaySurchargePercent', 'pendingQrOrderId'));
     }
 
     // Xóa một item khỏi cart theo key biến thể.
@@ -624,6 +646,9 @@ class CartController extends Controller
 
         return DB::transaction(function () use ($request, $cart) {
             $user = auth()->user()->newQuery()->lockForUpdate()->findOrFail(auth()->id());
+            if ($pendingOrderId = $this->pendingQrOrderId($user->id)) {
+                return $this->pendingQrCheckoutResponse($pendingOrderId);
+            }
             $subtotal = $this->calculateCartTotal($cart);
             $holidaySurcharge = HolidaySurcharge::amount($subtotal);
             $baseTotal = $subtotal + $holidaySurcharge;
@@ -701,30 +726,16 @@ class CartController extends Controller
             ], 422);
         }
 
-        // Nếu đã có một đơn QR đang pending trong session thì không tạo thêm đơn trùng.
-        $pendingOrderId = session('pending_qr_order_id');
-        if ($pendingOrderId) {
-            $existingPayment = Payment::where('order_id', $pendingOrderId)
-                ->where('method', 'bank_transfer')
-                ->where('status', 'pending')
-                ->first();
-
-            if ($existingPayment) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Đơn QR của bạn đang chờ nhân viên xác nhận thanh toán.',
-                    'cart_count' => $this->getCartCount($cart),
-                ]);
-            }
-        }
-
         return DB::transaction(function () use ($request, $cart) {
+            $user = auth()->user()->newQuery()->lockForUpdate()->findOrFail(auth()->id());
+            if ($pendingOrderId = $this->pendingQrOrderId($user->id)) {
+                return $this->pendingQrCheckoutResponse($pendingOrderId);
+            }
             $subtotal = $this->calculateCartTotal($cart);
             $holidaySurcharge = HolidaySurcharge::amount($subtotal);
             $baseTotal = $subtotal + $holidaySurcharge;
             $qrNote = trim((string) $request->input('qr_note', ''));
             $usePoints = $request->boolean('use_points');
-            $user = auth()->user()->newQuery()->lockForUpdate()->findOrFail(auth()->id());
             $pointsUsed = $usePoints ? LoyaltyPoints::discount($baseTotal, (int) $user->loyalty_points) : 0;
             if ($usePoints && $pointsUsed === 0) {
                 return response()->json(['success' => false, 'message' => 'Bạn chưa đủ điểm để giảm 10% giá trị đơn hàng.'], 422);
@@ -779,7 +790,7 @@ class CartController extends Controller
             ], 401);
         }
 
-        $pendingOrderId = session('pending_qr_order_id');
+        $pendingOrderId = $this->pendingQrOrderId(auth()->id()) ?? session('pending_qr_order_id');
 
         // Không có đơn QR chờ trong session thì frontend dừng trạng thái chờ.
         if (!$pendingOrderId) {
@@ -793,10 +804,12 @@ class CartController extends Controller
             ]);
         }
 
-        $payment = Payment::where('order_id', $pendingOrderId)->first();
+        $order = Order::where('user_id', auth()->id())->with('payment')->find($pendingOrderId);
+        $payment = $order?->payment;
 
         // Nếu payment không tồn tại nữa thì xóa cờ pending trong session để tránh treo UI.
-        if (!$payment) {
+        if (!$payment || $payment->method !== 'bank_transfer' || !in_array($payment->status, ['pending', 'paid'], true)
+            || in_array($order->status, ['cancelled', 'failed'], true)) {
             session()->forget('pending_qr_order_id');
             $cart = $this->getNormalizedSessionCart(true);
 
@@ -824,6 +837,7 @@ class CartController extends Controller
         }
 
         // Trường hợp còn pending thì frontend tiếp tục giữ popup/trạng thái chờ xác nhận.
+        session()->put('pending_qr_order_id', $pendingOrderId);
         $cart = $this->getNormalizedSessionCart(true);
 
         return response()->json([
