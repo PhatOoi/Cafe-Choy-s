@@ -231,6 +231,7 @@
 <script>
     var activeUserId = null;
     var lastMsgId = 0;
+    var conversationVersion = 0;
     var convPoll = null;
     var msgPoll  = null;
     var staffPastedImageFile = null;
@@ -287,6 +288,7 @@
 
     // ── Mở hội thoại ──
     function openConv(userId, name, email, avatarUrl) {
+        conversationVersion++;
         activeUserId = userId;
         lastMsgId = 0;
         document.getElementById('chatEmpty').style.display  = 'none';
@@ -304,11 +306,13 @@
     // ── Load tin nhắn ──
     function loadMessages() {
         if (!activeUserId) return;
+        var version = conversationVersion;
         fetch('/staff/chat/conversation/' + activeUserId + '?after=' + lastMsgId, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         })
         .then(r => r.json())
         .then(function(msgs) {
+            if (version !== conversationVersion || !Array.isArray(msgs)) return;
             msgs.forEach(function(m) {
                 appendMessage(m);
                 if (m.id > lastMsgId) lastMsgId = m.id;
@@ -318,7 +322,9 @@
 
     function appendMessage(m) {
         var container = document.getElementById('chatMessages');
+        if (container.querySelector('[data-message-id="' + Number(m.id) + '"]')) return;
         var row = document.createElement('div');
+        row.dataset.messageId = Number(m.id);
         row.className = 'msg-row ' + m.sender;
         var time = m.created_at ? m.created_at.substring(11,16) : '';
         var html = '<div class="msg-bubble">' + escHtml(m.message || '');
@@ -333,6 +339,7 @@
 
     // ── Gửi phản hồi ──
     function sendReply() {
+        var version = conversationVersion;
         var input = document.getElementById('replyInput');
         var imageInput = document.getElementById('replyImageInput');
         var imageHint = document.getElementById('replyImageHint');
@@ -361,14 +368,13 @@
             });
         })
         .then(function(result) {
+            if (version !== conversationVersion) return;
             if (!result.ok) {
                 alert(result.data && result.data.message ? result.data.message : 'Không thể gửi phản hồi.');
                 return;
             }
 
-            var data = result.data;
-            appendMessage(data);
-            if (data.id > lastMsgId) lastMsgId = data.id;
+            loadMessages();
 
             if (imageInput) {
                 imageInput.value = '';
@@ -422,6 +428,7 @@
         if (!activeUserId) return;
         if (!confirm('Kết thúc và xóa toàn bộ tin nhắn với khách này?')) return;
 
+        var version = conversationVersion;
         fetch('/staff/chat/conversation/' + activeUserId, {
             method: 'DELETE',
             headers: {
@@ -431,6 +438,8 @@
             credentials: 'same-origin',
         }).then(function(r) { return r.json(); })
         .then(function() {
+            if (version !== conversationVersion) return;
+            conversationVersion++;
             clearInterval(msgPoll);
             activeUserId = null;
             lastMsgId = 0;

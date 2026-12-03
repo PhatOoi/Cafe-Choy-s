@@ -784,6 +784,7 @@
 
         @auth
         var supportChatLastId = 0;
+        var supportChatVersion = 0;
         var supportChatPoller = null;
         var supportPastedImageFile = null;
 
@@ -809,13 +810,14 @@
             var container = document.getElementById('supportChatMessages');
             if (!container) return;
 
+            supportChatVersion++;
             supportChatLastId = 0;
             container.innerHTML = renderSupportChatEmpty();
         }
 
         function appendSupportMessage(msg) {
             var container = document.getElementById('supportChatMessages');
-            if (!container) return;
+            if (!container || container.querySelector('[data-message-id="' + Number(msg.id) + '"]')) return;
 
             var empty = container.querySelector('.support-chat-empty');
             if (empty) {
@@ -823,6 +825,7 @@
             }
 
             var row = document.createElement('div');
+            row.dataset.messageId = Number(msg.id);
             row.className = 'support-chat-row ' + msg.sender;
 
             var bubble = document.createElement('div');
@@ -849,11 +852,13 @@
         }
 
         function loadSupportMessages() {
+            var version = supportChatVersion;
             fetch('{{ route("chat.messages") }}?after=' + supportChatLastId, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
             .then(function (res) { return res.json(); })
             .then(function (payload) {
+                if (version !== supportChatVersion) return;
                 // Tương thích ngược nếu endpoint cũ vẫn trả mảng thuần.
                 if (Array.isArray(payload)) {
                     payload = { reset: false, messages: payload };
@@ -872,6 +877,7 @@
         }
 
         function sendSupportMessage() {
+            var version = supportChatVersion;
             var input = document.getElementById('supportChatInput');
             var imageInput = document.getElementById('supportChatImageInput');
             var imageHint = document.getElementById('supportChatImageHint');
@@ -903,14 +909,13 @@
                 });
             })
             .then(function (result) {
+                if (version !== supportChatVersion) return;
                 if (!result.ok) {
                     alert(result.data && result.data.message ? result.data.message : 'Không thể gửi tin nhắn.');
                     return;
                 }
 
-                var data = result.data;
-                appendSupportMessage(data);
-                if (data.id > supportChatLastId) supportChatLastId = data.id;
+                loadSupportMessages();
 
                 if (imageInput) {
                     imageInput.value = '';
