@@ -2021,7 +2021,7 @@
                 .then(data => {
 
                     if (!data.success) {
-                        showToast('❌ ' + (data.message || 'Lỗi server'));
+                        showToast((data.pending_qr ? '' : '❌ ') + (data.message || 'Lỗi server'));
                         return;
                     }
 

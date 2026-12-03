@@ -2498,7 +2498,7 @@
                         if (data.is_limit_exceeded) {
                             showLimitDialog(data.message || 'Số lượng sản phẩm đã vượt quá mức cho phép.', data.support_url);
                         } else {
-                            showToast('❌ ' + (data.message || 'Lỗi server'));
+                            showToast((data.pending_qr ? '' : '❌ ') + (data.message || 'Lỗi server'));
                         }
                         return;
                     }

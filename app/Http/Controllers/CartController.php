@@ -371,6 +371,7 @@ class CartController extends Controller
         if ($request->boolean('buy_now') && session()->has('pending_qr_order_id')) {
             return response()->json([
                 'success' => false,
+                'pending_qr' => true,
                 'message' => 'Vui lòng kiểm tra đơn QR đang chờ xác nhận trong giỏ hàng trước khi mua thêm.',
             ], 422);
         }
