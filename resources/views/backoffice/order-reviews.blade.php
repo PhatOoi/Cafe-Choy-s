@@ -20,8 +20,15 @@
                     </thead>
                     <tbody>
                         @forelse($reviews as $review)
+                            @php($customer = $review->order->user)
                             <tr>
-                                <td>{{ $review->order->user?->name ?? 'Khách đã xóa tài khoản' }}</td>
+                                <td>
+                                    <strong>{{ $customer?->name ?? 'Khách đã xóa tài khoản' }}</strong>
+                                    @if($customer)
+                                        <div class="small">SĐT: {{ $customer->phone ?: 'Chưa cập nhật' }}</div>
+                                        <div class="small" style="overflow-wrap: anywhere;">Email: {{ $customer->email ?: 'Chưa cập nhật' }}</div>
+                                    @endif
+                                </td>
                                 <td>
                                     <strong>#{{ $review->order_id }}</strong>
                                     <ul class="mb-0 pl-3">
