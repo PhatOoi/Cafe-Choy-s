@@ -77,6 +77,12 @@
                         @if($product->description ?? false)
                             <p class="card-desc">{{ Str::limit($product->description, 65) }}</p>
                         @endif
+                        @if(!($isOffers ?? false) && $category->slug === 'banh-snack')
+                            @php
+                                $stock = $snackStockByName->get(Str::slug($product->name), ['count' => 0, 'unit' => 'sản phẩm']);
+                            @endphp
+                            <p class="snack-stock">Còn {{ number_format($stock['count'], 0, ',', '.') }} {{ $stock['unit'] }}</p>
+                        @endif
                         <div class="card-footer">
                             <span class="card-price">
                                 @include('components.menu-price')

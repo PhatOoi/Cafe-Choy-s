@@ -1150,6 +1150,18 @@
             scroll-margin-top: 120px;
         }
 
+        .snack-stock {
+            display: inline-block;
+            margin: 0 0 10px;
+            padding: 4px 9px;
+            border: 1px solid var(--customer-line, #e0d1c1);
+            border-radius: 8px;
+            background: var(--customer-soft, #f0e3d6);
+            color: var(--customer-ink, #30231b);
+            font-size: .8rem;
+            font-weight: 600;
+        }
+
         .menu-section .menu-bestseller-title {
             max-width: 1200px;
             margin: 0 auto 24px;

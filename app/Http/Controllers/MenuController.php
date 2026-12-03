@@ -6,10 +6,12 @@ use App\Models\Product;
 use App\Models\Size;
 use App\Models\Extra;
 use App\Models\Category;
+use App\Models\Ingredient;
 use App\Support\DailyMenuOffers;
 use App\Support\BreakfastCombos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 // Controller hiển thị menu sản phẩm cho khách hàng.
 class MenuController extends Controller
@@ -27,6 +29,16 @@ class MenuController extends Controller
             // Lấy tất cả sản phẩm (available + unavailable), sắp xếp theo tên.
             $q->withoutSmoothies()->orderBy('name');
         }])->orderBy('sort_order')->get();
+
+        $snackStockByName = Ingredient::whereIn('unit', ['cái', 'phần'])
+            ->whereNotNull('expiry_date')
+            ->whereDate('expiry_date', '>=', now('Asia/Ho_Chi_Minh')->toDateString())
+            ->get(['name', 'unit', 'stock_quantity'])
+            ->groupBy(fn (Ingredient $lot) => Str::slug($lot->name))
+            ->map(fn ($lots) => [
+                'count' => (int) floor($lots->sum('stock_quantity')),
+                'unit' => $lots->pluck('unit')->unique()->count() === 1 ? $lots->first()->unit : 'sản phẩm',
+            ]);
 
         // Lấy các nhóm option dùng trong modal chọn topping/đường/đá/kích cỡ.
         $toppings = Extra::topping()->get();
@@ -76,6 +88,6 @@ class MenuController extends Controller
         // Trả dữ liệu sang view menu để render danh mục và modal đặt món.
         $breakfastCombos = $breakfast->today();
 
-        return view('menu', compact('categories', 'toppings', 'sugars', 'ices', 'sizes', 'topProducts', 'breakfastCombos'));
+        return view('menu', compact('categories', 'toppings', 'sugars', 'ices', 'sizes', 'topProducts', 'breakfastCombos', 'snackStockByName'));
     }
 }
