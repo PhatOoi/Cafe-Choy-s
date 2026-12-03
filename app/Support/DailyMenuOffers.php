@@ -14,11 +14,11 @@ class DailyMenuOffers
             $date = $today->toDateString();
             $seed = config('app.key') . '|' . $date;
 
-            return Cache::remember('daily-menu-offers:' . $date, $today->copy()->addDay()->startOfDay(), function () use ($seed) {
+            return Cache::remember('daily-menu-offers:v2:' . $date, $today->copy()->addDay()->startOfDay(), function () use ($seed) {
                 $rank = fn (string $value) => hash('sha256', $seed . '|' . $value);
                 $count = 3 + hexdec($rank('count')[0]) % 2;
 
-                return Product::where('status', 'available')
+                return Product::withoutSmoothies()->where('status', 'available')
                     ->where('price', '>', 0)
                     ->pluck('id')
                     ->sortBy(fn ($id) => $rank('rank:' . $id))

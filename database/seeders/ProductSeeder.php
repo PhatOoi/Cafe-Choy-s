@@ -29,7 +29,7 @@ class ProductSeeder extends Seeder
             ['name' => 'Cà Phê', 'slug' => 'ca-phe', 'sort_order' => 1],
             ['name' => 'Trà Sữa', 'slug' => 'tra-sua', 'sort_order' => 2],
             ['name' => 'Đá Xay', 'slug' => 'da-xay', 'sort_order' => 3],
-            ['name' => 'Nước Ép & Sinh Tố', 'slug' => 'nuoc-ep', 'sort_order' => 4],
+            ['name' => 'Nước Ép', 'slug' => 'nuoc-ep', 'sort_order' => 4],
             ['name' => 'Trà và Thức Uống Theo Mùa', 'slug' => 'tra-va-thuc-uong-theo-mua', 'sort_order' => 5],
             ['name' => 'Bánh & Snack', 'slug' => 'banh-snack', 'sort_order' => 6],
         ];
@@ -86,9 +86,6 @@ class ProductSeeder extends Seeder
             ['category_id' => $categoryIds['nuoc-ep'], 'name' => 'Nước Ép Cam', 'description' => 'Cam tươi', 'price' => 35000, 'stock' => 40, 'status' => 'available', 'image_url' => 'epcam.jpg', 'created_at' => now()],
             ['category_id' => $categoryIds['nuoc-ep'], 'name' => 'Nước Ép Táo', 'description' => 'Táo đỏ', 'price' => 35000, 'stock' => 40, 'status' => 'available', 'image_url' => 'eptao.jpg', 'created_at' => now()],
             ['category_id' => $categoryIds['nuoc-ep'], 'name' => 'Nước Ép Dưa Hấu', 'description' => 'Mát lạnh', 'price' => 30000, 'stock' => 40, 'status' => 'available', 'image_url' => 'epduahau.jpg', 'created_at' => now()],
-            ['category_id' => $categoryIds['nuoc-ep'], 'name' => 'Sinh Tố Bơ', 'description' => 'Bơ béo', 'price' => 45000, 'stock' => 30, 'status' => 'available', 'image_url' => 'sinhto_bo.jpg', 'created_at' => now()],
-            ['category_id' => $categoryIds['nuoc-ep'], 'name' => 'Sinh Tố Xoài', 'description' => 'Xoài chín', 'price' => 40000, 'stock' => 30, 'status' => 'available', 'image_url' => 'sinhto_xoai.jpg', 'created_at' => now()],
-            ['category_id' => $categoryIds['nuoc-ep'], 'name' => 'Sinh Tố Dâu', 'description' => 'Dâu tươi', 'price' => 40000, 'stock' => 30, 'status' => 'available', 'image_url' => 'sinhto_dau.jpg', 'created_at' => now()],
 
             // ===== TRÀ VÀ THỨC UỐNG THEO MÙA (5) =====
             ['category_id' => $categoryIds['tra-va-thuc-uong-theo-mua'], 'name' => 'Peach Tea', 'description' => 'Trà đào thanh mát ', 'price' => 42000, 'stock' => 45, 'status' => 'available', 'image_url' => 'tra_dao_cam_sa.jpg', 'created_at' => now()],

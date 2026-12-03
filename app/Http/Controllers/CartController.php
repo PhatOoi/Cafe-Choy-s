@@ -194,7 +194,7 @@ class CartController extends Controller
             ->unique()
             ->values();
 
-        $products = Product::with('category')
+        $products = Product::withoutSmoothies()->with('category')
             ->whereIn('id', $productIds)
             ->get()
             ->keyBy('id');
@@ -395,7 +395,7 @@ class CartController extends Controller
         }
 
         // Lấy sản phẩm từ database để chắc chắn id hợp lệ.
-        $product = Product::with('category')->find($request->product_id);
+        $product = Product::withoutSmoothies()->with('category')->find($request->product_id);
 
         if (!$product) {
             return response()->json([

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
@@ -16,6 +17,13 @@ class Product extends Model
     protected $fillable = [
         'category_id', 'name', 'description', 'price', 'stock', 'image_url', 'status'
     ];
+
+    public function scopeWithoutSmoothies(Builder $query): Builder
+    {
+        return $query->where('products.name', 'not like', '%sinh tố%')
+            ->where('products.name', 'not like', '%sinh to%')
+            ->where('products.name', 'not like', '%smoothie%');
+    }
 
     // Danh mục mà sản phẩm thuộc về.
     public function category()

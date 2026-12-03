@@ -23,9 +23,9 @@ class MenuController extends Controller
         }
 
         // Lấy tất cả category có sản phẩm (kể cả unavailable) để hiển thị xám + "Đang cập nhật".
-        $categories = Category::whereHas('products')->with(['products' => function ($q) {
+        $categories = Category::whereHas('products', fn ($products) => $products->withoutSmoothies())->with(['products' => function ($q) {
             // Lấy tất cả sản phẩm (available + unavailable), sắp xếp theo tên.
-            $q->orderBy('name');
+            $q->withoutSmoothies()->orderBy('name');
         }])->orderBy('sort_order')->get();
 
         // Lấy các nhóm option dùng trong modal chọn topping/đường/đá/kích cỡ.
@@ -41,6 +41,7 @@ class MenuController extends Controller
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('payments', 'payments.order_id', '=', 'orders.id')
             ->where('payments.status', 'paid')
+            ->whereIn('products.id', Product::withoutSmoothies()->select('products.id'))
             ->selectRaw('products.id, products.name, products.description, products.price, products.image_url, products.status, categories.name as category_name, SUM(order_items.quantity) as total_sold')
             ->groupBy(
                 'products.id',

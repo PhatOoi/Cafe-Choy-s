@@ -164,7 +164,7 @@
             ['label' => 'Ưu đãi hôm nay', 'slug' => 'uu-dai-hom-nay', 'aliases' => ['ưu đãi hôm nay']],
             ['label' => 'Cà phê', 'slug' => 'ca-phe', 'aliases' => ['cà phê', 'ca phe', 'coffee']],
             ['label' => 'Trà sữa', 'slug' => 'tra-sua', 'aliases' => ['trà sữa', 'tra sua', 'milk tea']],
-            ['label' => 'Nước ép và sinh tố', 'slug' => 'nuoc-ep-sinh-to', 'aliases' => ['nước ép', 'nuoc ep', 'sinh tố', 'sinh to', 'juice', 'smoothie']],
+            ['label' => 'Nước ép', 'slug' => 'nuoc-ep', 'aliases' => ['nước ép', 'nuoc ep', 'juice']],
             ['label' => 'Đá xay', 'slug' => 'da-xay', 'aliases' => ['đá xay', 'da xay', 'frappe']],
             ['label' => 'Trà và thức uống theo mùa', 'slug' => 'tra-va-thuc-uong-theo-mua', 'aliases' => ['trà và thức uống theo mùa', 'tra va thuc uong theo mua', 'theo mùa', 'theo mua', 'seasonal']],
             ['label' => 'Bánh', 'slug' => 'banh-snack', 'aliases' => ['bánh', 'banh', 'cake', 'pastry']],
