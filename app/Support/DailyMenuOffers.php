@@ -23,10 +23,9 @@ class DailyMenuOffers
                 ->whereDate('expiry_date', '>=', $today->toDateString())
                 ->orderBy('expiry_date')
                 ->get(['name', 'expiry_date', 'unit', 'stock_quantity']);
-            $expiringStock = $stock
-                ->filter(fn (Ingredient $lot) => isset($discountByDate[$lot->expiry_date->toDateString()]))
+            $expiryByIngredient = $stock
                 ->groupBy(fn (Ingredient $lot) => Str::slug($lot->name))
-                ->map(fn ($lots) => $discountByDate[$lots->first()->expiry_date->toDateString()]);
+                ->map(fn ($lots) => $lots->first()->expiry_date->toDateString());
 
             $inStockSnacks = $stock->whereIn('unit', ['cái', 'phần'])
                 ->groupBy(fn (Ingredient $lot) => Str::slug($lot->name))
@@ -42,11 +41,12 @@ class DailyMenuOffers
 
             $drinkOffers = $drinks
                 ->mapWithKeys(fn (Product $product) => [
-                    $product->id => $expiringStock->only($recipes[Str::slug($product->name)] ?? [])->max(),
+                    $product->id => $expiryByIngredient->only($recipes[Str::slug($product->name)] ?? [])->min(),
                 ])
                 ->filter()
-                ->sortDesc()
-                ->take(3 + hexdec($rank('drink-count')[0]) % 2);
+                ->sort()
+                ->take(3 + hexdec($rank('drink-count')[0]) % 2)
+                ->map(fn (string $expiry) => $discountByDate[$expiry] ?? 10);
 
             $snackOffers = $snacks
                 ->filter(fn (Product $product) => $inStockSnacks->has(Str::slug($product->name)))
