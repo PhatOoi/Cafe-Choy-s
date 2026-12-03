@@ -13,8 +13,12 @@ class IngredientWithdrawalController extends Controller
     public function index()
     {
         $ingredients = Ingredient::orderBy('name')->orderBy('expiry_date')->orderBy('id')->paginate(30);
+        $withdrawals = IngredientWithdrawal::with(['creator:id,name', 'ingredient:id,lot_number'])
+            ->latest()->orderByDesc('id')
+            ->paginate(20, ['*'], 'history_page')
+            ->withQueryString()->fragment('withdrawal-history');
 
-        return view('staff.ingredient-withdrawals', compact('ingredients'));
+        return view('staff.ingredient-withdrawals', compact('ingredients', 'withdrawals'));
     }
 
     public function store(Request $request, $id)

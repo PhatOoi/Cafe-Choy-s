@@ -56,7 +56,42 @@
                 </table>
             </div>
             @if($ingredients->hasPages())
-                <div class="mt-3">{{ $ingredients->links('pagination::bootstrap-4') }}</div>
+                <div class="mt-3">{{ $ingredients->withQueryString()->links('pagination::bootstrap-4') }}</div>
+            @endif
+        </div>
+    </section>
+
+    <section class="card mt-4" id="withdrawal-history" aria-labelledby="withdrawal-history-title">
+        <div class="card-body">
+            <h2 class="h5 mb-3" id="withdrawal-history-title">Lịch sử xuất kho</h2>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Thời gian</th>
+                            <th scope="col">Nguyên liệu</th>
+                            <th scope="col">Số lô</th>
+                            <th scope="col">Số lượng xuất</th>
+                            <th scope="col">Người xuất kho</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($withdrawals as $withdrawal)
+                            <tr>
+                                <td>{{ $withdrawal->created_at->copy()->setTimezone('Asia/Ho_Chi_Minh')->format('H:i d/m/Y') }}</td>
+                                <td>{{ $withdrawal->ingredient_name }}</td>
+                                <td>{{ $withdrawal->ingredient?->lot_number ?: '—' }}</td>
+                                <td>{{ rtrim(rtrim(number_format($withdrawal->quantity, 2, ',', '.'), '0'), ',') }} {{ $withdrawal->unit }}</td>
+                                <td>{{ $withdrawal->creator?->name ?? 'Không có thông tin' }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="text-center">Chưa có lịch sử xuất kho.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            @if($withdrawals->hasPages())
+                <div class="mt-3">{{ $withdrawals->links('pagination::bootstrap-4') }}</div>
             @endif
         </div>
     </section>
