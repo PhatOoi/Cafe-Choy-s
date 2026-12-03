@@ -45,7 +45,7 @@ class MenuController extends Controller
             ->join('payments', 'payments.order_id', '=', 'orders.id')
             ->where('payments.status', 'paid')
             ->whereIn('products.id', Product::withoutSmoothies()->select('products.id'))
-            ->selectRaw('products.id, products.name, products.description, products.price, products.image_url, products.status, categories.name as category_name, SUM(order_items.quantity) as total_sold')
+            ->selectRaw('products.id, products.name, products.description, products.price, products.image_url, products.status, categories.name as category_name, categories.slug as category_slug, SUM(order_items.quantity) as total_sold')
             ->groupBy(
                 'products.id',
                 'products.name',
@@ -53,7 +53,8 @@ class MenuController extends Controller
                 'products.price',
                 'products.image_url',
                 'products.status',
-                'categories.name'
+                'categories.name',
+                'categories.slug'
             )
             ->orderByDesc('total_sold')
             ->limit(6)

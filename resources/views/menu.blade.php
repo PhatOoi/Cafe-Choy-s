@@ -265,7 +265,12 @@
                                 @if($product->description)
                                     <p class="card-desc">{{ Str::limit($product->description, 65) }}</p>
                                 @endif
-                                <p class="card-cat" style="margin-top:8px;">Đã bán {{ number_format($product->total_sold) }} ly</p>
+                                @php
+                                    $soldUnit = $product->category_slug === 'banh-snack'
+                                        ? ($snackStockByName->get(Str::slug($product->name))['unit'] ?? 'phần')
+                                        : 'ly';
+                                @endphp
+                                <p class="card-cat" style="margin-top:8px;">Đã bán {{ number_format($product->total_sold) }} {{ $soldUnit }}</p>
 
                                 <div class="card-footer">
                                     <span class="card-price">
