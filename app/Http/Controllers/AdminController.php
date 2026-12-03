@@ -340,7 +340,12 @@ class AdminController extends Controller
 
     public function ingredients(Request $request)
     {
-        $filterMonth = $request->input('filter_month'); // format: "2026-05"
+        $filters = $request->validate([
+            'filter_month' => ['nullable', 'date_format:Y-m'],
+            'expiry_filter' => ['nullable', 'in:short,soon'],
+        ]);
+        $filterMonth = $filters['filter_month'] ?? null;
+        $expiryFilter = $filters['expiry_filter'] ?? null;
 
         $allIngredients = Ingredient::query()->orderBy('name')->get();
         $totalInventoryValue = $allIngredients->sum('purchase_amount');
@@ -352,13 +357,35 @@ class AdminController extends Controller
             $ingredientsQuery->whereYear('received_date', $y)->whereMonth('received_date', $m);
         }
         $ingredients = $ingredientsQuery->get();
+        $today = now('Asia/Ho_Chi_Minh')->toDateString();
+        $soon = now('Asia/Ho_Chi_Minh')->addDays(3)->toDateString();
+        $expiryTags = $ingredients->mapWithKeys(function (Ingredient $ingredient) use ($today, $soon) {
+            $expiry = $ingredient->expiry_date?->toDateString();
+            $received = $ingredient->received_date?->toDateString();
+            $tags = [];
+
+            if ($expiry && $received && $expiry >= $received && $expiry <= $ingredient->received_date->copy()->addDays(7)->toDateString()) {
+                $tags[] = 'short';
+            }
+            if ($expiry && $expiry < $today) {
+                $tags[] = 'expired';
+            } elseif ($expiry && $expiry <= $soon) {
+                $tags[] = 'soon';
+            }
+
+            return [$ingredient->id => $tags];
+        });
+
+        if ($expiryFilter) {
+            $ingredients = $ingredients->filter(fn (Ingredient $ingredient) => in_array($expiryFilter, $expiryTags[$ingredient->id], true));
+        }
 
         $withdrawalLogs = IngredientWithdrawal::with('creator')
             ->orderByDesc('created_at')
             ->limit(100)
             ->get();
 
-        return view('admin.ingredients.index', compact('ingredients', 'totalInventoryValue', 'withdrawalLogs', 'filterMonth'));
+        return view('admin.ingredients.index', compact('ingredients', 'totalInventoryValue', 'withdrawalLogs', 'filterMonth', 'expiryFilter', 'expiryTags'));
     }
 
     public function storeIngredient(Request $request)

@@ -240,13 +240,18 @@
     <div class="card-header">
         <div>
             <div class="card-header-title"><i class="fas fa-file-import" style="color:#0369a1;"></i> Danh sách nhập kho</div>
-            <p class="schedule-table-note">Mỗi ngày nhập là một bảng riêng. Lọc theo tháng để thu hẹp kết quả.</p>
+            <p class="schedule-table-note">Hạn ngắn: không quá 7 ngày từ ngày nhập. Sắp hết hạn: còn 0–3 ngày.</p>
         </div>
-        <form method="GET" action="{{ route('admin.ingredients') }}" style="display:flex;align-items:center;gap:8px;">
+        <form method="GET" action="{{ route('admin.ingredients') }}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <input type="month" name="filter_month" class="inventory-field" style="width:160px;height:36px;"
                 value="{{ $filterMonth ?? '' }}" max="{{ now()->format('Y-m') }}">
+            <select name="expiry_filter" class="inventory-field" aria-label="Phân loại hạn sử dụng" style="width:auto;height:36px;">
+                <option value="">Mọi hạn sử dụng</option>
+                <option value="short" @selected($expiryFilter === 'short')>Hạn ngắn</option>
+                <option value="soon" @selected($expiryFilter === 'soon')>Sắp hết hạn</option>
+            </select>
             <button type="submit" class="btn-soft-save" style="height:36px;white-space:nowrap;"><i class="fas fa-filter"></i> Lọc</button>
-            @if($filterMonth)
+            @if($filterMonth || $expiryFilter)
                 <a href="{{ route('admin.ingredients') }}" class="btn-soft-danger" style="height:36px;display:inline-flex;align-items:center;gap:5px;text-decoration:none;"><i class="fas fa-xmark"></i> Xóa lọc</a>
             @endif
         </form>
@@ -319,7 +324,14 @@
                                 <td>{{ number_format($ingredient->unit_price, 0, ',', '.') }} ₫</td>
                                 <td style="font-weight:600;color:#15803d;">{{ number_format($ingredient->purchase_amount, 0, ',', '.') }} ₫</td>
                                 <td>{{ optional($ingredient->manufacture_date)?->format('d/m/Y') ?: '—' }}</td>
-                                <td>{{ optional($ingredient->expiry_date)?->format('d/m/Y') ?: '—' }}</td>
+                                <td>
+                                    {{ $ingredient->expiry_date?->format('d/m/Y') ?? '—' }}
+                                    @foreach($expiryTags[$ingredient->id] ?? [] as $tag)
+                                        <div class="staff-cell-sub" style="font-weight:600;color:{{ $tag === 'expired' ? '#991b1b' : ($tag === 'soon' ? '#92400e' : '#075985') }};">
+                                            {{ ['short' => 'Hạn ngắn', 'soon' => 'Sắp hết hạn', 'expired' => 'Đã hết hạn'][$tag] }}
+                                        </div>
+                                    @endforeach
+                                </td>
                                 <td>{{ $ingredient->lot_number ?: '—' }}</td>
                                 <td>
                                     <form method="POST" action="{{ route('admin.ingredients.destroy', $ingredient->id) }}" style="margin:0;" class="js-ingredient-delete-form">
@@ -353,7 +365,9 @@
     <div class="card" style="margin-top:14px;">
         <div class="card-body">
             <div class="schedule-empty">
-                @if($filterMonth)
+                @if($expiryFilter)
+                    Không có lô nào khớp bộ lọc hạn sử dụng đã chọn.
+                @elseif($filterMonth)
                     Không có dữ liệu nhập kho trong tháng {{ \Carbon\Carbon::parse($filterMonth)->format('m/Y') }}.
                 @else
                     Chưa có nguyên liệu nào trong kho.
