@@ -14,12 +14,9 @@ class SnackInventory
 {
     public function menuStock(): Collection
     {
-        return $this->sellableLots()->get(['name', 'unit', 'stock_quantity'])
+        return $this->sellableLots()->get(['name', 'stock_quantity'])
             ->groupBy(fn (Ingredient $lot) => Str::slug($lot->name))
-            ->map(fn ($lots) => [
-                'count' => (int) floor($lots->sum('stock_quantity')),
-                'unit' => $lots->pluck('unit')->unique()->count() === 1 ? $lots->first()->unit : 'sản phẩm',
-            ]);
+            ->map(fn ($lots) => (int) floor($lots->sum('stock_quantity')));
     }
 
     // Gọi trong cùng transaction tạo đơn hoặc chuyển thanh toán sang paid.

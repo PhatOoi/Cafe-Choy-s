@@ -266,9 +266,7 @@
                                     <p class="card-desc">{{ Str::limit($product->description, 65) }}</p>
                                 @endif
                                 @php
-                                    $soldUnit = $product->category_slug === 'banh-snack'
-                                        ? ($snackStockByName->get(Str::slug($product->name))['unit'] ?? 'phần')
-                                        : 'ly';
+                                    $soldUnit = $product->category_slug === 'banh-snack' ? 'phần' : 'ly';
                                 @endphp
                                 <p class="card-cat" style="margin-top:8px;">Đã bán {{ number_format($product->total_sold) }} {{ $soldUnit }}</p>
 

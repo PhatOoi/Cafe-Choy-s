@@ -79,9 +79,9 @@
                         @endif
                         @if(!($isOffers ?? false) && $category->slug === 'banh-snack')
                             @php
-                                $stock = $snackStockByName->get(Str::slug($product->name), ['count' => 0, 'unit' => 'sản phẩm']);
+                                $stock = $snackStockByName->get(Str::slug($product->name), 0);
                             @endphp
-                            <p class="snack-stock">Còn {{ number_format($stock['count'], 0, ',', '.') }} {{ $stock['unit'] }}</p>
+                            <p class="snack-stock">Còn {{ number_format($stock, 0, ',', '.') }} phần</p>
                         @endif
                         <div class="card-footer">
                             <span class="card-price">
